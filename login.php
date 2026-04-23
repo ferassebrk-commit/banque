@@ -1,0 +1,60 @@
+<?php
+session_start();
+
+require 'configue.php';
+
+if($_SERVER['REQUEST_METHOD'] == 'POST'){
+$email = $_POST['email'] ?? null;
+$password = $_POST['password'] ?? null;
+
+$sql = ("SELECT * FROM users WHERE email = :email");
+$stmt = $conn->prepare($sql);
+$stmt->execute([
+    ':email' => $email,
+]);
+$user = $stmt->fetch();
+if($user){
+    if(password_verify($password, $user['password'])){
+        $_SESSION['user_name'] = $user['name'];
+        $_SESSION['user_id'] = $user['id'];
+        header("Location:dashboard.php");
+        exit;
+    }else{
+        echo "<script> alert('mot de passe incorrect')</script>";
+    }
+}else{
+    echo "<script> alert('Ereure de la connexion')</script>";
+}
+}
+
+?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | MyBank</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="auth-container">
+    <div class="auth-card">
+        <div class="brand-logo">My<span>Bank</span></div>
+        <form action="" method="POST">
+            <div class="form-group">
+                <label>Email Address</label>
+                <input type="email" name="email" placeholder="name@company.com" required>
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" name="password" placeholder="••••••••" required>
+            </div>
+            <button type="submit" class="btn btn-primary">Sign In</button>
+        </form>
+        <p style="text-align: center; margin-top: 20px; font-size: 14px; color: var(--text-muted);">
+            New to MyBank? <a href="register.php" style="color: var(--primary); text-decoration: none; font-weight: 600;">Create account</a>
+        </p>
+    </div>
+
+
+</body>
+</html>
