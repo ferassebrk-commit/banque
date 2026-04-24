@@ -1,5 +1,6 @@
 <?php
 session_start();
+
 require "configue.php";
 if(!isset($_SESSION['user_id'])){
     header("Location:login.php");
@@ -30,6 +31,7 @@ $transactions = $stmt->fetchAll();
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dashboard | MyBank</title>
     <link rel="stylesheet" href="style.css">
+    <link rel="icon" href="icon's/icon_Banque.png">
     <style>
 .account-box{
     background: linear-gradient(135deg, #1e293b 0%, #0a0e27 100%);
@@ -62,6 +64,7 @@ $transactions = $stmt->fetchAll();
 header span{
     color: var(--primary);
 }
+
 </style>
 </head>
 <body>
@@ -69,13 +72,13 @@ header span{
         <nav class="sidebar">
             <div class="brand-logo" style="color: white; text-align: left;">My<span>Bank</span></div>
             <ul class="nav-links">
-                <li><a href="dashboard.html" class="active"><span>Dashboard</span></a></li>
-                <li><a href="deposit.html"><span>Deposit</span></a></li>
-                <li><a href="withdraw.html"><span>Withdraw</span></a></li>
-                <li><a href="transfer.html"><span>Transfer</span></a></li>
+                <li><a href="dashboard.php" class="active"><span>Dashboard</span></a></li>
+                <li><a href="deposit.php"><span>Deposit</span></a></li>
+                <li><a href="withdraw.php"><span>Withdraw</span></a></li>
+                <li><a href="transfer.php"><span>Transfer</span></a></li>
             </ul>
             <div style="margin-top: auto;">
-                <a href="login.html" style="color: #ef4444; text-decoration: none; font-size: 14px;">Logout</a>
+                <a href="Logout.php" style="color: #ef4444; text-decoration: none; font-size: 14px;">Logout</a>
             </div>
         </nav>
 
@@ -101,7 +104,7 @@ header span{
                                 <div class="transaction-info">
                                     <p><?= $t['type']?> • <?=$t['created_at'] ?></p>
                                 </div>
-                                <span class="amount-negative"><?= $t['amount']?></span>
+                                <span class="amount"><?= $t['amount']?> DH</span>
                             </div>
                             <?php endforeach ;?>
                         </div>
@@ -112,14 +115,6 @@ header span{
                         <h3 style="margin-bottom: 20px;">Quick Actions</h3>
                         <a href="deposit.html" class="btn btn-primary" style="margin-bottom: 10px;">Deposit Money</a>
                         <a href="transfer.html" class="btn" style="background: var(--bg-color); color: var(--text-main); width: 100%;">Transfer Funds</a>
-                    </div>
-                    <div class="card" style="background: var(--primary); color: white;">
-                        <h4>Savings Goal</h4>
-                        <p style="font-size: 14px; margin: 10px 0;">New Tesla Model S</p>
-                        <div style="background: rgba(0,0,0,0.1); height: 8px; border-radius: 4px; margin: 10px 0;">
-                            <div style="background: white; width: 65%; height: 100%; border-radius: 4px;"></div>
-                        </div>
-                        <p style="font-size: 12px;">65% of $90,000</p>
                     </div>
                 </aside>
             </div>
