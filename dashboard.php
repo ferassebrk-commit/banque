@@ -18,9 +18,13 @@ if(!$account){
 
 $sql=("SELECT * FROM transactions 
         WHERE sender_account = :id OR receiver_account = :id
+        AND status = :statut
         ORDER BY created_at DESC LIMIT 3");
 $stmt = $conn->prepare($sql);
-$stmt->execute([':id' => $account['id']]);
+$stmt->execute([
+    ':id' => $account['id'],
+    ':statut' => 'success'
+    ]);
 $transactions = $stmt->fetchAll();
 ?>
 
@@ -113,8 +117,8 @@ header span{
                 <aside>
                     <div class="card">
                         <h3 style="margin-bottom: 20px;">Quick Actions</h3>
-                        <a href="deposit.html" class="btn btn-primary" style="margin-bottom: 10px;">Deposit Money</a>
-                        <a href="transfer.html" class="btn" style="background: var(--bg-color); color: var(--text-main); width: 100%;">Transfer Funds</a>
+                        <a href="deposit.php" class="btn btn-primary" style="margin-bottom: 10px;">Deposit Money</a>
+                        <a href="transfer.php" class="btn" style="background: var(--bg-color); color: var(--text-main); width: 100%;">Transfer Funds</a>
                     </div>
                 </aside>
             </div>
