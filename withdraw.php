@@ -1,0 +1,70 @@
+<?php
+session_start();
+require "configue.php";
+if($_SERVER['REQUEST_METHOD'] == 'POST'){
+
+    $amount = floatval($_POST['amount']);
+
+    $sql = ("SELECT * FROM accounts WHERE user_id = :id");
+    $stmt = $conn->prepare($sql);
+    $stmt->execute([':id' => $_SESSION['user_id']]);
+    $account = $stmt->fetch();
+    if($account){
+        if($amount <= $account['balance'] && $amount > 0){
+
+            $sql = (" UPDATE accounts SET balance = balance - :amount WHERE user_id = :id ");
+            $stmt = $conn->prepare($sql);
+            $stmt->execute([
+                ':amount' => $amount,
+                ':id' => $_SESSION['user_id']
+            ]);
+            header("Location: dashboard.php");
+            exit();
+        }
+        else{
+            header("Location: withdraw.php");
+                exit();
+        }
+    }
+}
+
+?>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Withdraw | MyBank</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" href="icon's/icon_Banque.png">
+</head>
+<body>
+    <div class="app-wrapper">
+        <nav class="sidebar">
+            <div class="brand-logo" style="color: white; text-align: left;">My<span>Bank</span></div>
+            <ul class="nav-links">
+                <li><a href="dashboard.php"><span>Dashboard</span></a></li>
+                <li><a href="deposit.php"><span>Deposit</span></a></li>
+                <li><a href="withdraw.php" class="active"><span>Withdraw</span></a></li>
+                <li><a href="transfer.php"><span>Transfer</span></a></li>
+            </ul>
+        </nav>
+
+        <main class="main-content">
+            <div style="max-width: 600px; margin: 0 auto;">
+                <div class="card">
+                    <h2 style="margin-bottom: 25px;">Withdraw Funds</h2>
+                    <form action="" method="POST">
+                        <div class="form-group">
+                            <label>Amount to Withdraw ($)</label>
+                            <input type="number" name="amount" placeholder="0.00" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary" style="background: var(--accent-navy);">Process Withdrawal</button>
+                    </form>
+                </div>
+            </div>
+        </main>
+    </div>
+</body>
+</html>
