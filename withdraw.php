@@ -12,11 +12,20 @@ if($_SERVER['REQUEST_METHOD'] == 'POST'){
     if($account){
         if($amount <= $account['balance'] && $amount > 0){
 
-            $sql = (" UPDATE accounts SET balance = balance - :amount WHERE user_id = :id ");
+            $sql = (" UPDATE accounts SET balance = balance - :amount  WHERE user_id = :id ");
             $stmt = $conn->prepare($sql);
             $stmt->execute([
                 ':amount' => $amount,
                 ':id' => $_SESSION['user_id']
+            ]);
+            $sql= ("INSERT INTO transactions(sender_account, receiver_account, type, amount, status)
+                VALUES(:sender_account, :receiver_account, 'withdraw', :amount, 'success')");
+            $stmt = $conn->prepare($sql);
+
+            $stmt->execute([
+                ':sender_account' => null,
+                ':receiver_account' => $account['id'],
+                ':amount' => $amount
             ]);
             header("Location: dashboard.php");
             exit();
