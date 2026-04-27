@@ -29,7 +29,7 @@ if($_SERVER['REQUEST_METHOD'] == 'POST'){
 
     $stmt->execute([
         ':sender_account' => $account['id'],
-        ':receiver_account' => $account['id'],
+        ':receiver_account' => null,
         ':amount' => $amount
     ]);
 
@@ -58,6 +58,13 @@ if($_SERVER['REQUEST_METHOD'] == 'POST'){
     <link rel="icon" href="icon's/icon_Banque.png">
 </head>
 <body>
+    <?php if(isset($_SESSION['error'])){?>
+            <script>
+                alert(<?= json_encode($_SESSION['error']) ?>);
+            </script>
+    <?php unset($_SESSION['error']);
+           }
+    ?>
     <div class="app-wrapper">
         <nav class="sidebar">
             <div class="brand-logo" style="color: white; text-align: left;">My<span>Bank</span></div>
