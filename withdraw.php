@@ -10,6 +10,17 @@ if($_SERVER['REQUEST_METHOD'] == 'POST'){
     $stmt->execute([':id' => $_SESSION['user_id']]);
     $account = $stmt->fetch();
     if($account){
+        if($amount <= 0){
+            $_SESSION['error'] = "Please enter a valid amount";
+            header("Location: withdraw.php");
+            exit();
+        }
+        if($amount > $account['balance']){
+            $_SESSION['error'] = "Insufficient funds.";
+            header("Location: withdraw.php");
+            exit();
+
+        }
         if($amount <= $account['balance'] && $amount > 0){
 
             $sql = (" UPDATE accounts SET balance = balance - :amount  WHERE user_id = :id ");
@@ -30,10 +41,6 @@ if($_SERVER['REQUEST_METHOD'] == 'POST'){
             header("Location: dashboard.php");
             exit();
         }
-        else{
-            header("Location: withdraw.php");
-                exit();
-        }
     }
 }
 
@@ -49,6 +56,13 @@ if($_SERVER['REQUEST_METHOD'] == 'POST'){
     <link rel="icon" href="icon's/icon_Banque.png">
 </head>
 <body>
+    <?php if(isset($_SESSION['error'])){?>
+            <script>
+                alert(<?= json_encode($_SESSION['error']) ?>);
+            </script>
+    <?php unset($_SESSION['error']);
+           }
+    ?>
     <div class="app-wrapper">
         <nav class="sidebar">
             <div class="brand-logo" style="color: white; text-align: left;">My<span>Bank</span></div>
