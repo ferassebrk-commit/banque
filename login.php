@@ -15,8 +15,10 @@ $stmt->execute([
 $user = $stmt->fetch();
 if($user){
     if(password_verify($password, $user['password'])){
+        session_regenerate_id(true);
         $_SESSION['user_name'] = $user['name'];
         $_SESSION['user_id'] = $user['id'];
+        
         header("Location:dashboard.php");
         exit;
     }else{
@@ -35,6 +37,7 @@ if($user){
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login | MyBank</title>
     <link rel="stylesheet" href="style.css">
+    <link rel="icon" href="icon's/icon_Banque.png">
 </head>
 <body class="auth-container">
     <div class="auth-card">
