@@ -24,7 +24,26 @@ if($user){
     }else{
         echo "<script> alert('mot de passe incorrect')</script>";
     }
-}else{
+}elseif(!$user){
+    $sql = ("SELECT * FROM admin WHERE email = :email");
+    $stmt = $conn->prepare($sql);
+    $stmt->execute([
+        ':email' => $email,
+    ]);
+    $admin = $stmt->fetch();
+    if(password_verify($password, $admin['password'])){
+        session_regenerate_id(true);
+        $_SESSION['id'] = $admin['id'];
+        $_SESSION['username'] = $admin['username'];
+        
+        header("Location: admin/dashboard.php");
+        exit;
+    }else{
+        echo "<script> alert('mot de passe incorrect')</script>";
+    }
+    }
+
+else{
     echo "<script> alert('Ereure de la connexion')</script>";
 }
 }
