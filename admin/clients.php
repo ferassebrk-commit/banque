@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MyBank - Gestion Clients</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --bg-color: #f8fafc;
+            --sidebar-color: #1e293b;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --white: #ffffff;
+            --border-color: #e2e8f0;
+            --danger: #ef4444;
+            --success: #22c55e;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body { background-color: var(--bg-color); display: flex; }
+
+        /* --- Sidebar (Nefs dyal Dashboard) --- */
+        .sidebar {
+            width: 260px;
+            height: 100vh;
+            background-color: var(--sidebar-color);
+            color: white;
+            position: fixed;
+            padding: 20px;
+        }
+        .logo { font-size: 24px; font-weight: 700; margin-bottom: 40px; color: #3b82f6; display: flex; align-items: center; gap: 10px; }
+        .menu-link {
+            display: flex; align-items: center; gap: 15px; color: #94a3b8;
+            text-decoration: none; padding: 12px 15px; border-radius: 8px; transition: 0.3s; margin-bottom: 10px;
+        }
+        .menu-link:hover, .menu-link.active { background-color: var(--primary-color); color: white; }
+
+        /* --- Main Content --- */
+        .main-content { margin-left: 260px; width: calc(100% - 260px); padding: 30px; }
+        
+        .header-actions {
+            display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;
+        }
+        
+        .btn-add {
+            background: var(--primary-color); color: white; padding: 10px 20px;
+            border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 14px;
+        }
+
+        /* --- Table Style --- */
+        .table-container {
+            background: var(--white); padding: 20px; border-radius: 12px;
+            border: 1px solid var(--border-color); box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+        }
+
+        .search-bar {
+            margin-bottom: 20px; width: 100%; max-width: 300px;
+            padding: 10px; border: 1px solid var(--border-color); border-radius: 8px;
+        }
+
+        table { width: 100%; border-collapse: collapse; }
+        table th { text-align: left; padding: 15px; background: #f1f5f9; color: var(--text-muted); font-size: 13px; text-transform: uppercase; }
+        table td { padding: 15px; border-bottom: 1px solid var(--border-color); font-size: 14px; }
+
+        .client-info { display: flex; align-items: center; gap: 10px; }
+        .avatar { width: 35px; height: 35px; background: #e2e8f0; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; color: var(--sidebar-color); }
+
+        .badge { padding: 4px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; }
+        .badge-active { background: #dcfce7; color: #166534; }
+        
+        .actions-btns { display: flex; gap: 10px; }
+        .btn-icon { border: none; background: none; cursor: pointer; font-size: 16px; transition: 0.2s; }
+        .btn-edit { color: var(--primary-color); }
+        .btn-delete { color: var(--danger); }
+    </style>
+</head>
+<body>
+
+    <!-- Sidebar (Shared with Dashboard) -->
+    <div class="sidebar">
+        <div class="logo"><i class="fas fa-university"></i> MyBank</div>
+        <nav>
+            <a href="dashboard.php" class="menu-link"><i class="fas fa-home"></i> Dashboard</a>
+            <a href="admin_clients.php" class="menu-link active"><i class="fas fa-users"></i> Clients</a>
+            <a href="comptes.php" class="menu-link"><i class="fas fa-wallet"></i> Comptes</a>
+            <a href="transactions.php" class="menu-link"><i class="fas fa-exchange-alt"></i> Transactions</a>
+            <a href="parametre.php" class="menu-link"><i class="fas fa-cog"></i> Paramètres</a>
+        </nav>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <div class="header-actions">
+            <h1>Liste des Clients</h1>
+            <a href="#" class="btn-add"><i class="fas fa-plus"></i> Nouveau Client</a>
+        </div>
+
+        <div class="table-container">
+            <input type="text" class="search-bar" placeholder="Rechercher un client (Nom, CIN...)">
+            
+            <table>
+                <thead>
+                    <tr>
+                        <th>Client</th>
+                        <th>CIN / Identifiant</th>
+                        <th>Email</th>
+                        <th>Comptes</th>
+                        <th>Statut</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Exemple de ligne (à boucler avec PHP) -->
+                    <tr>
+                        <td>
+                            <div class="client-info">
+                                <div class="avatar">AE</div>
+                                <span>Ahmed El Amrani</span>
+                            </div>
+                        </td>
+                        <td><strong>BK78945</strong></td>
+                        <td>ahmed@email.com</td>
+                        <td>2 Comptes</td>
+                        <td><span class="badge badge-active">Actif</span></td>
+                        <td class="actions-btns">
+                            <button class="btn-icon btn-edit" title="Modifier"><i class="fas fa-edit"></i></button>
+                            <button class="btn-icon btn-delete" title="Supprimer"><i class="fas fa-trash"></i></button>
+                        </td>
+                    </tr>
+                    
+                    <tr>
+                        <td>
+                            <div class="client-info">
+                                <div class="avatar">SM</div>
+                                <span>Sara Mansouri</span>
+                            </div>
+                        </td>
+                        <td><strong>CD12365</strong></td>
+                        <td>sara.m@email.com</td>
+                        <td>1 Compte</td>
+                        <td><span class="badge badge-active">Actif</span></td>
+                        <td class="actions-btns">
+                            <button class="btn-icon btn-edit"><i class="fas fa-edit"></i></button>
+                            <button class="btn-icon btn-delete"><i class="fas fa-trash"></i></button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</body>
+</html>
