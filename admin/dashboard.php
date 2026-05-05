@@ -1,146 +1,303 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<meta charset="UTF-8">
-<title>Admin Dashboard</title>
-<style>
-body {
-    margin: 0;
-    font-family: Arial, sans-serif;
-    display: flex;
-}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MyBank | Dashboard Administration</title>
+    
+    <!-- Polices et Icones -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1e40af;
+            --sidebar: #0f172a;
+            --bg-body: #f1f5f9;
+            --white: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --success: #22c55e;
+            --danger: #ef4444;
+        }
 
-/* SIDEBAR */
-.sidebar {
-    width: 220px;
-    height: 100vh;
-    background: #1e1e2f;
-    color: white;
-    padding: 20px;
-}
+        * {
+            margin: 0; padding: 0; box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
 
-.sidebar h2 {
-    text-align: center;
-}
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            display: flex;
+            min-height: 100vh;
+        }
 
-.sidebar a {
-    display: block;
-    color: white;
-    text-decoration: none;
-    margin: 15px 0;
-    padding: 10px;
-    border-radius: 5px;
-}
+        /* --- SIDEBAR --- */
+        .sidebar {
+            width: 260px;
+            background-color: var(--sidebar);
+            color: white;
+            position: fixed;
+            height: 100vh;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+        }
 
-.sidebar a:hover {
-    background: #34344a;
-}
+        .logo {
+            font-size: 22px;
+            font-weight: 800;
+            color: #3b82f6;
+            margin-bottom: 40px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
 
-/* MAIN */
-.main {
-    flex: 1;
-    background: #f4f4f4;
-}
+        .nav-links { list-style: none; flex-grow: 1; }
+        .nav-item { margin-bottom: 8px; }
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #94a3b8;
+            text-decoration: none;
+            padding: 12px;
+            border-radius: 8px;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+        .nav-link:hover, .nav-link.active {
+            background: rgba(37, 99, 235, 0.1);
+            color: #3b82f6;
+        }
+        .nav-link.active { background: var(--primary); color: white; }
 
-/* NAVBAR */
-.navbar {
-    background: white;
-    padding: 15px;
-    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-}
+        /* --- MAIN CONTENT --- */
+        .main-wrapper {
+            margin-left: 260px;
+            width: calc(100% - 260px);
+            padding: 40px;
+        }
 
-/* CARDS */
-.cards {
-    display: flex;
-    gap: 20px;
-    padding: 20px;
-}
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 32px;
+        }
 
-.card {
-    flex: 1;
-    background: white;
-    padding: 20px;
-    border-radius: 10px;
-    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-}
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            background: var(--white);
+            padding: 8px 16px;
+            border-radius: 50px;
+            border: 1px solid var(--border);
+        }
 
-/* TABLE */
-.table-container {
-    padding: 20px;
-}
+        /* --- STATS CARDS --- */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 24px;
+            margin-bottom: 32px;
+        }
 
-table {
-    width: 100%;
-    border-collapse: collapse;
-    background: white;
-}
+        .stat-card {
+            background: var(--white);
+            padding: 24px;
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
 
-th, td {
-    padding: 12px;
-    border-bottom: 1px solid #ddd;
-}
+        .stat-card h3 { font-size: 14px; color: var(--text-muted); margin-bottom: 8px; }
+        .stat-card .amount { font-size: 28px; font-weight: 700; }
+        .stat-card .badge {
+            display: inline-block;
+            margin-top: 10px;
+            font-size: 12px;
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-weight: 600;
+        }
+        .badge-up { background: #dcfce7; color: #166534; }
 
-th {
-    background: #eee;
-}
-</style>
+        /* --- CONTENT GRID (Table + Chart) --- */
+        .content-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 24px;
+        }
+
+        .card-section {
+            background: var(--white);
+            padding: 24px;
+            border-radius: 16px;
+            border: 1px solid var(--border);
+        }
+
+        .card-section h2 { font-size: 18px; margin-bottom: 20px; }
+
+        /* --- TABLE STYLE --- */
+        table { width: 100%; border-collapse: collapse; }
+        th { text-align: left; padding: 12px; font-size: 12px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 1px solid var(--border); }
+        td { padding: 16px 12px; border-bottom: 1px solid var(--border); font-size: 14px; }
+        
+        .status {
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+        .status-paid { background: #dcfce7; color: #15803d; }
+        .status-wait { background: #fef9c3; color: #a16207; }
+
+        /* --- CHART CONTAINER --- */
+        .chart-box {
+            position: relative;
+            height: 300px;
+            width: 100%;
+        }
+
+    </style>
 </head>
-
 <body>
 
-<!-- SIDEBAR -->
-<div class="sidebar">
-    <h2>Admin</h2>
-    <a href="">Dashboard</a>
-    <a href="users.php">Users</a>
-    <a href="transactions.php">Transactions</a>
-    <a href="settings.php">Settings</a>
-</div>
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="logo"><i class="fas fa-shield-halved"></i> MyBank</div>
+        <ul class="nav-links">
+            <li class="nav-item"><a href="#" class="nav-link active"><i class="fas fa-grid-2"></i> Dashboard</a></li>
+            <li class="nav-item"><a href="#" class="nav-link"><i class="fas fa-users"></i> Clients</a></li>
+            <li class="nav-item"><a href="#" class="nav-link"><i class="fas fa-exchange-alt"></i> Transactions</a></li>
+            <li class="nav-item"><a href="#" class="nav-link"><i class="fas fa-wallet"></i> Comptes</a></li>
+            <li class="nav-item" style="margin-top: 30px;"><a href="#" class="nav-link" style="color: var(--danger);"><i class="fas fa-power-off"></i> Déconnexion</a></li>
+        </ul>
+    </aside>
 
-<!-- MAIN -->
-<div class="main">
+    <!-- MAIN CONTENT -->
+    <main class="main-wrapper">
+        <header>
+            <h1>Tableau de Bord</h1>
+            <div class="user-info">
+                <span>Admin <strong>MyBank</strong></span>
+                <div style="width: 35px; height: 35px; background: #e2e8f0; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                    <i class="fas fa-user"></i>
+                </div>
+            </div>
+        </header>
 
-    <!-- NAVBAR -->
-    <div class="navbar">
-        <strong>Bienvenue Admin</strong>
-    </div>
-
-    <!-- CARDS -->
-    <div class="cards">
-        <div class="card">
-            <h3>Users</h3>
-            <p>120</p>
+        <!-- CARDS -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h3>Solde Total Banque</h3>
+                <div class="amount">1,450,000 DH</div>
+                <span class="badge badge-up">+12% vs mois dernier</span>
+            </div>
+            <div class="stat-card">
+                <h3>Nouveaux Clients</h3>
+                <div class="amount">42</div>
+                <span class="badge badge-up">+5 cette semaine</span>
+            </div>
+            <div class="stat-card">
+                <h3>Taux d'activité</h3>
+                <div class="amount">88.4%</div>
+                <span class="badge" style="background: #e2e8f0;">Stable</span>
+            </div>
         </div>
-        <div class="card">
-            <h3>Transactions</h3>
-            <p>350</p>
+
+        <!-- GRID BAS -->
+        <div class="content-grid">
+            <!-- TABLEAU -->
+            <section class="card-section">
+                <h2>Transactions Récentes</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Bénéficiaire</th>
+                            <th>Type</th>
+                            <th>Montant</th>
+                            <th>Statut</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Omar J.</strong></td>
+                            <td>Virement</td>
+                            <td>3,400 DH</td>
+                            <td><span class="status status-paid">Validé</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Laila K.</strong></td>
+                            <td>Dépôt</td>
+                            <td>12,000 DH</td>
+                            <td><span class="status status-paid">Validé</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Youssef B.</strong></td>
+                            <td>Retrait</td>
+                            <td>500 DH</td>
+                            <td><span class="status status-wait">En attente</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Sophia M.</strong></td>
+                            <td>Virement</td>
+                            <td>1,200 DH</td>
+                            <td><span class="status status-paid">Validé</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
+
+            <!-- CHART -->
+            <section class="card-section">
+                <h2>Analyse des Flux</h2>
+                <div class="chart-box">
+                    <canvas id="myBankChart"></canvas>
+                </div>
+            </section>
         </div>
-        <div class="card">
-            <h3>Total Balance</h3>
-            <p>120,000 DH</p>
-        </div>
-    </div>
+    </main>
 
-    <!-- TABLE -->
-    <div class="table-container">
-        <h3>Liste des utilisateurs</h3>
-        <table>
-            <tr>
-                <th>ID</th>
-                <th>Nom</th>
-                <th>Email</th>
-                <th>Action</th>
-            </tr>
-            <tr>
-                <td>1</td>
-                <td>Ali</td>
-                <td>ali@email.com</td>
-                <td><button>Supprimer</button></td>
-            </tr>
-        </table>
-    </div>
-
-</div>
-
+    <!-- SCRIPT CHART.JS -->
+    <script>
+        const ctx = document.getElementById('myBankChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Virements', 'Dépôts', 'Retraits'],
+                datasets: [{
+                    data: [45, 30, 25],
+                    backgroundColor: ['#2563eb', '#22c55e', '#ef4444'],
+                    hoverOffset: 20,
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            padding: 25,
+                            usePointStyle: true,
+                            font: { size: 12, weight: '600' }
+                        }
+                    }
+                },
+                cutout: '75%'
+            }
+        });
+    </script>
 </body>
 </html>
