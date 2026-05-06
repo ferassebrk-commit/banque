@@ -16,8 +16,7 @@ if(!$account){
     echo "<script>alert('aucun account trouvé');window.location.href='login.php';</script>";
     exit;
 }
-
-// 1. Récupérer les dernières transactions
+ 
 $sql = "SELECT * FROM transactions 
         WHERE (sender_account = :id OR receiver_account = :id)
         AND status = 'success'
@@ -26,8 +25,7 @@ $stmt = $conn->prepare($sql);
 $stmt->execute([':id' => $account['id']]);
 $transactions = $stmt->fetchAll();
 
-// 2. DATA POUR LE CHART (Statistiques simples)
-// On calcule le total des dépôts et le total des transferts/retraits
+
 $sql_stats = "SELECT type, SUM(amount) as total FROM transactions 
               WHERE (sender_account = :id OR receiver_account = :id) 
               AND status = 'success' GROUP BY type";
@@ -35,7 +33,7 @@ $stmt_stats = $conn->prepare($sql_stats);
 $stmt_stats->execute([':id' => $account['id']]);
 $stats_data = $stmt_stats->fetchAll(PDO::FETCH_KEY_PAIR);
 
-// Préparation des variables pour JS (si vide = 0)
+
 $depot_total = $stats_data['deposit'] ?? 0;
 $transfer_total = ($stats_data['transfer'] ?? 0) + ($stats_data['withdraw'] ?? 0);
 ?>
