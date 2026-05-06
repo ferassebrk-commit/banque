@@ -1,3 +1,47 @@
+<?php
+session_start();
+require "../configue.php";
+if(!isset($_SESSION['id'])){
+    header("Location:login.php");
+    exit;
+}
+$sql = ("SELECT SUM(balance) AS solde_total_banque FROM accounts; ");
+$stmt = $conn->prepare($sql);
+$stmt->execute();
+$data = $stmt->fetch();
+
+$total_banque = $data['solde_total_banque'];
+
+
+// partie de client
+$sql =  ("SELECT COUNT(*) AS total FROM users 
+            WHERE created_at >= DATE_SUB(CURDATE(), INTERVAL 30 DAY);");
+$stmt= $conn->prepare($sql);
+$stmt->execute();
+$data_user = $stmt->fetch();
+$user_mois = $data_user['total'];
+
+// partie d'activité
+$sql = ("SELECT ROUND(
+        (COUNT(CASE WHEN balance > 0 THEN 1 END) * 100.0) / NULLIF(COUNT(*), 0), 
+        2) AS taux_activite FROM accounts;");
+$stmt = $conn->prepare($sql);
+$stmt->execute();
+$act = $stmt->fetch();
+$activite = $act['taux_activite'];
+ 
+// partie trans
+$sql = "SELECT t.*, u.name AS sender_name FROM transactions t
+        JOIN accounts a ON t.sender_account = a.id
+        JOIN users u ON a.user_id = u.id 
+        WHERE t.status = 'success'
+        ORDER BY t.created_at DESC LIMIT 5";
+$stmt = $conn->prepare($sql);
+$stmt->execute();
+$transactions = $stmt->fetchAll();
+?>
+
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -120,7 +164,7 @@
         }
 
         .stat-card h3 { font-size: 14px; color: var(--text-muted); margin-bottom: 8px; }
-        .stat-card .amount { font-size: 28px; font-weight: 700; }
+        .stat-card .amount { font-size: 28px; color:green; font-weight: 700; }
         .stat-card .badge {
             display: inline-block;
             margin-top: 10px;
@@ -189,7 +233,7 @@
         <header>
             <h1>Tableau de Bord</h1>
             <div class="user-info">
-                <span>Admin <strong>MyBank</strong></span>
+                <strong><?= $_SESSION['username']?></strong>
                 <div style="width: 35px; height: 35px; background: #e2e8f0; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
                     <i class="fas fa-user"></i>
                 </div>
@@ -200,18 +244,15 @@
         <div class="stats-grid">
             <div class="stat-card">
                 <h3>Solde Total Banque</h3>
-                <div class="amount">1,450,000 DH</div>
-                <span class="badge badge-up">+12% vs mois dernier</span>
+                <div class="amount"><?= $total_banque ?> DH</div>
             </div>
             <div class="stat-card">
                 <h3>Nouveaux Clients</h3>
-                <div class="amount">42</div>
-                <span class="badge badge-up">+5 cette semaine</span>
+                <div class="amount"><?= $user_mois ?> <small>ce mois-ci</small></div>
             </div>
             <div class="stat-card">
                 <h3>Taux d'activité</h3>
-                <div class="amount">88.4%</div>
-                <span class="badge" style="background: #e2e8f0;">Stable</span>
+                <div class="amount"><?=$activite?>%</div>
             </div>
         </div>
 
@@ -230,30 +271,14 @@
                         </tr>
                     </thead>
                     <tbody>
+                        <?php foreach($transactions as $tr): ?>
                         <tr>
-                            <td><strong>Omar J.</strong></td>
-                            <td>Virement</td>
-                            <td>3,400 DH</td>
-                            <td><span class="status status-paid">Validé</span></td>
+                            <td><?= $tr['sender_name'] ?></strong></td>
+                            <td><?= $tr['type']?></td>
+                            <td><?= $tr['amount']?></td>
+                            <td><span class="status status-paid"><?= $tr['status']?></span></td>
                         </tr>
-                        <tr>
-                            <td><strong>Laila K.</strong></td>
-                            <td>Dépôt</td>
-                            <td>12,000 DH</td>
-                            <td><span class="status status-paid">Validé</span></td>
-                        </tr>
-                        <tr>
-                            <td><strong>Youssef B.</strong></td>
-                            <td>Retrait</td>
-                            <td>500 DH</td>
-                            <td><span class="status status-wait">En attente</span></td>
-                        </tr>
-                        <tr>
-                            <td><strong>Sophia M.</strong></td>
-                            <td>Virement</td>
-                            <td>1,200 DH</td>
-                            <td><span class="status status-paid">Validé</span></td>
-                        </tr>
+                        <?php endforeach;?>
                     </tbody>
                 </table>
             </section>
