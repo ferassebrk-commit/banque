@@ -34,7 +34,7 @@ if($_SERVER['REQUEST_METHOD'] == 'POST'){
             $stmt = $conn->prepare($sql);
 
             $stmt->execute([
-                ':sender_account' => null,
+                ':sender_account' => $account['id'],
                 ':receiver_account' => $account['id'],
                 ':amount' => $amount
             ]);

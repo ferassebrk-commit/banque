@@ -29,7 +29,7 @@ if($_SERVER['REQUEST_METHOD'] == 'POST'){
 
     $stmt->execute([
         ':sender_account' => $account['id'],
-        ':receiver_account' => null,
+        ':receiver_account' => $account['id'] ,
         ':amount' => $amount
     ]);
 
