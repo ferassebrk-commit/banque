@@ -1,3 +1,21 @@
+<?php
+
+session_start();
+require "../configue.php";
+if(!isset($_SESSION['id'])){
+    header("Location:login.php");
+    exit;
+}
+
+$sql = ("SELECT * FROM users u JOIN accounts a ON a.user_id = u.id");
+$stmt = $conn->prepare($sql);
+$stmt->execute();
+$clients = $stmt->fetchAll();
+
+
+?>
+
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -23,7 +41,7 @@
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
         body { background-color: var(--bg-color); display: flex; }
 
-        /* --- Sidebar (Nefs dyal Dashboard) --- */
+  
         .sidebar {
             width: 260px;
             height: 100vh;
@@ -38,8 +56,7 @@
             text-decoration: none; padding: 12px 15px; border-radius: 8px; transition: 0.3s; margin-bottom: 10px;
         }
         .menu-link:hover, .menu-link.active { background-color: var(--primary-color); color: white; }
-
-        /* --- Main Content --- */
+ 
         .main-content { margin-left: 260px; width: calc(100% - 260px); padding: 30px; }
         
         .header-actions {
@@ -51,7 +68,7 @@
             border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 14px;
         }
 
-        /* --- Table Style --- */
+         
         .table-container {
             background: var(--white); padding: 20px; border-radius: 12px;
             border: 1px solid var(--border-color); box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
@@ -80,7 +97,7 @@
 </head>
 <body>
 
-    <!-- Sidebar (Shared with Dashboard) -->
+ 
     <div class="sidebar">
         <div class="logo"><i class="fas fa-university"></i> MyBank</div>
         <nav>
@@ -92,7 +109,7 @@
         </nav>
     </div>
 
-    <!-- Main Content -->
+     
     <div class="main-content">
         <div class="header-actions">
             <h1>Liste des Clients</h1>
@@ -106,48 +123,30 @@
                 <thead>
                     <tr>
                         <th>Client</th>
-                        <th>CIN / Identifiant</th>
+                        <th>Numero du compte</th>
                         <th>Email</th>
-                        <th>Comptes</th>
-                        <th>Statut</th>
+                        <th>Sold</th>
                         <th>Actions</th>
                     </tr>
                 </thead>
                 <tbody>
-                    <!-- Exemple de ligne (à boucler avec PHP) -->
+                    <?php foreach($clients as $client):?>
                     <tr>
                         <td>
                             <div class="client-info">
                                 <div class="avatar">AE</div>
-                                <span>Ahmed El Amrani</span>
+                                <span><?= $client['name']?></span>
                             </div>
                         </td>
-                        <td><strong>BK78945</strong></td>
-                        <td>ahmed@email.com</td>
-                        <td>2 Comptes</td>
-                        <td><span class="badge badge-active">Actif</span></td>
+                        <td><strong><?= $client['account_number']?></strong></td>
+                        <td><?= $client['email']?></td>
+                        <td> <?= $client['balance']?>dh</td>
                         <td class="actions-btns">
                             <button class="btn-icon btn-edit" title="Modifier"><i class="fas fa-edit"></i></button>
                             <button class="btn-icon btn-delete" title="Supprimer"><i class="fas fa-trash"></i></button>
                         </td>
                     </tr>
-                    
-                    <tr>
-                        <td>
-                            <div class="client-info">
-                                <div class="avatar">SM</div>
-                                <span>Sara Mansouri</span>
-                            </div>
-                        </td>
-                        <td><strong>CD12365</strong></td>
-                        <td>sara.m@email.com</td>
-                        <td>1 Compte</td>
-                        <td><span class="badge badge-active">Actif</span></td>
-                        <td class="actions-btns">
-                            <button class="btn-icon btn-edit"><i class="fas fa-edit"></i></button>
-                            <button class="btn-icon btn-delete"><i class="fas fa-trash"></i></button>
-                        </td>
-                    </tr>
+                    <?php endforeach; ?>
                 </tbody>
             </table>
         </div>

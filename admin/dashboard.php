@@ -7,32 +7,28 @@ if(!isset($_SESSION['id'])){
     exit;
 }
 
-/** 
- * LOGIQUE PHP - RÉCUPÉRATION DES DONNÉES
- */
 
-// 1. Solde total
 $sql = "SELECT SUM(balance) AS solde_total_banque FROM accounts";
 $stmt = $conn->prepare($sql);
 $stmt->execute();
 $data_solde = $stmt->fetch();
 $total_banque = $data_solde['solde_total_banque'] ?? 0;
 
-// 2. Nouveaux clients (30 derniers jours)
+
 $sql = "SELECT COUNT(*) AS total FROM users WHERE created_at >= DATE_SUB(CURDATE(), INTERVAL 30 DAY)";
 $stmt = $conn->prepare($sql);
 $stmt->execute();
 $data_user = $stmt->fetch();
 $user_mois = $data_user['total'];
 
-// 3. Taux d'activité
+
 $sql = "SELECT ROUND((COUNT(CASE WHEN balance > 0 THEN 1 END) * 100.0) / NULLIF(COUNT(*), 0), 2) AS taux_activite FROM accounts";
 $stmt = $conn->prepare($sql);
 $stmt->execute();
 $act = $stmt->fetch();
 $activite = $act['taux_activite'] ?? 0;
 
-// 4. Transactions récentes
+ 
 $sql = "SELECT t.*, u.name AS sender_name FROM transactions t
         JOIN accounts a ON t.sender_account = a.id
         JOIN users u ON a.user_id = u.id 
@@ -41,8 +37,8 @@ $sql = "SELECT t.*, u.name AS sender_name FROM transactions t
 $stmt = $conn->prepare($sql);
 $stmt->execute();
 $transactions = $stmt->fetchAll();
+ 
 
-// 5. CHART : Adaptation aux termes anglais
 $sql = "SELECT type, COUNT(*) as total FROM transactions GROUP BY type";
 $stmt = $conn->prepare($sql);
 $stmt->execute();
