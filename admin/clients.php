@@ -1,20 +1,35 @@
 <?php
-
 session_start();
 require "../configue.php";
+
 if(!isset($_SESSION['id'])){
     header("Location:login.php");
     exit;
 }
+ 
+$search = isset($_GET['query']) ? trim($_GET['query']) : '';
+ 
+$sql = "SELECT u.name, u.email, a.account_number, a.balance 
+        FROM users u 
+        INNER JOIN accounts a ON u.id = a.user_id";
 
-$sql = ("SELECT * FROM users u JOIN accounts a ON a.user_id = u.id");
+if ($search !== '') {
+    $sql .= " WHERE u.name LIKE :search 
+               OR u.email LIKE :search 
+               OR a.account_number LIKE :search";
+}
+
 $stmt = $conn->prepare($sql);
-$stmt->execute();
-$clients = $stmt->fetchAll();
 
-
+if ($search !== '') {
+    $searchTerm = "%$search%";
+    $stmt->execute(['search' => $searchTerm]);
+} else {
+    $stmt->execute();
+}
+ 
+$clients = $stmt->fetchAll(PDO::FETCH_ASSOC);
 ?>
-
 
 <!DOCTYPE html>
 <html lang="fr">
@@ -117,8 +132,18 @@ $clients = $stmt->fetchAll();
         </div>
 
         <div class="table-container">
-            <input type="text" class="search-bar" placeholder="Rechercher un client (Nom, CIN...)">
-            
+            <form action="" method="GET" style="margin-bottom: 20px; display: flex; gap: 10px;">
+                <input type="text" name="query" class="search-bar" 
+                    placeholder="Nom, Email ou N° de compte..." 
+                    value="<?= htmlspecialchars($search) ?>" 
+                    style="margin-bottom: 0;">
+                <button type="submit" class="btn-add" style="border: none; cursor: pointer;">
+                    <i class="fas fa-search"></i> Filtrer
+                </button>
+                <?php if($search !== ''): ?>
+                    <a href="clients.php" class="btn-icon" style="align-self: center; color: var(--danger);">Effacer</a>
+                <?php endif; ?>
+            </form>
             <table>
                 <thead>
                     <tr>
@@ -134,7 +159,6 @@ $clients = $stmt->fetchAll();
                     <tr>
                         <td>
                             <div class="client-info">
-                                <div class="avatar">AE</div>
                                 <span><?= $client['name']?></span>
                             </div>
                         </td>
