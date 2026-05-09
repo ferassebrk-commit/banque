@@ -64,7 +64,7 @@ $transfer_total = ($stats_data['transfer'] ?? 0) + ($stats_data['withdraw'] ?? 0
         .account-box:hover { transform: translateY(-3px); transition: 0.3s; }
         header span { color: var(--primary); }
         
-        /* Style pour le conteneur du chart */
+ 
         .chart-card {
             margin-top: 20px;
             padding: 20px;
@@ -138,7 +138,7 @@ $transfer_total = ($stats_data['transfer'] ?? 0) + ($stats_data['withdraw'] ?? 0
     <script>
         const ctx = document.getElementById('clientActivityChart').getContext('2d');
         new Chart(ctx, {
-            type: 'bar', // Tqedder tdir 'doughnut' ila bghiti d-da2ira
+            type: 'bar',  
             data: {
                 labels: ['Entrées (Dépôts)', 'Sorties (Transferts/Retraits)'],
                 datasets: [{
