@@ -1,51 +1,74 @@
 <?php
+
 session_start();
 
 require 'configue.php';
 
-if($_SERVER['REQUEST_METHOD'] == 'POST'){
-$email = $_POST['email'] ?? null;
-$password = $_POST['password'] ?? null;
+if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 
-$sql = ("SELECT * FROM users WHERE email = :email");
-$stmt = $conn->prepare($sql);
-$stmt->execute([
-    ':email' => $email,
-]);
-$user = $stmt->fetch();
-if($user){
-    if(password_verify($password, $user['password'])){
-        session_regenerate_id(true);
-        $_SESSION['user_name'] = $user['name'];
-        $_SESSION['user_id'] = $user['id'];
-        
-        header("Location:dashboard.php");
-        exit;
-    }else{
-        echo "<script> alert('mot de passe incorrect')</script>";
-    }
-}elseif(!$user){
-    $sql = ("SELECT * FROM admin WHERE email = :email");
+    $email = $_POST['email'] ?? '';
+    $password = $_POST['password'] ?? '';
+
+    $sql = "SELECT * FROM users WHERE email = :email";
     $stmt = $conn->prepare($sql);
-    $stmt->execute([
-        ':email' => $email,
-    ]);
-    $admin = $stmt->fetch();
-    if(password_verify($password, $admin['password'])){
-        session_regenerate_id(true);
-        $_SESSION['id'] = $admin['id'];
-        $_SESSION['username'] = $admin['username'];
-        
-        header("Location: admin/dashboard.php");
-        exit;
-    }else{
-        echo "<script> alert('mot de passe incorrect')</script>";
-    }
-    }
 
-else{
-    echo "<script> alert('Ereure de la connexion')</script>";
-}
+    $stmt->execute([
+        ':email' => $email
+    ]);
+
+    $user = $stmt->fetch(PDO::FETCH_ASSOC);
+
+    if ($user) {
+
+        if (password_verify($password, $user['password'])) {
+
+            session_regenerate_id(true);
+
+            $_SESSION['user_name'] = $user['name'];
+            $_SESSION['user_id'] = $user['id'];
+
+            header("Location: dashboard.php");
+            exit;
+
+        } else {
+
+            echo "<script>alert('Mot de passe incorrect')</script>";
+        }
+
+    } else {
+
+     
+        $sql = "SELECT * FROM admin WHERE email = :email";
+        $stmt = $conn->prepare($sql);
+
+        $stmt->execute([
+            ':email' => $email
+        ]);
+
+        $admin = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        if ($admin) {
+
+            if (password_verify($password, $admin['password'])) {
+
+                session_regenerate_id(true);
+
+                $_SESSION['id'] = $admin['id'];
+                $_SESSION['username'] = $admin['username'];
+
+                header("Location: admin/dashboard.php");
+                exit;
+
+            } else {
+
+                echo "<script>alert('Mot de passe admin incorrect')</script>";
+            }
+
+        } else {
+
+            echo "<script>alert('Email introuvable')</script>";
+        }
+    }
 }
 
 ?>
