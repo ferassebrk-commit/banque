@@ -3,13 +3,13 @@ session_start();
 require "../configue.php";
 
 if(!isset($_SESSION['id'])){
-    header("Location:login.php");
+    header("Location:../login.php");
     exit;
 }
  
 $search = isset($_GET['query']) ? trim($_GET['query']) : '';
  
-$sql = "SELECT u.name, u.email, a.account_number, a.balance 
+$sql = "SELECT u.id, u.name, u.email, a.account_number, a.balance 
         FROM users u 
         INNER JOIN accounts a ON u.id = a.user_id";
 
@@ -124,7 +124,7 @@ $clients = $stmt->fetchAll(PDO::FETCH_ASSOC);
     <div class="main-content">
         <div class="header-actions">
             <h1>Liste des Clients</h1>
-            <a href="#" class="btn-add"><i class="fas fa-plus"></i> Nouveau Client</a>
+            <a href="ajouter_client.php" class="btn-add"><i class="fas fa-plus"></i> Nouveau Client</a>
         </div>
 
         <div class="table-container">
@@ -170,7 +170,7 @@ $clients = $stmt->fetchAll(PDO::FETCH_ASSOC);
                             <td><span class="badge badge-active"><?= number_format($client['balance'], 2) ?> DH</span></td>
                             <td class="actions-btns">
                                 <button class="btn-icon btn-edit" title="Modifier"><i class="fas fa-edit"></i></button>
-                                <button class="btn-icon btn-delete" title="Supprimer"><i class="fas fa-trash"></i></button>
+                                <a href="delete_client.php?id=<?=$client['id']?>" class="btn-icon btn-delete" title="Supprimer"> <i class="fas fa-trash"></i></a>
                             </td>
                         </tr>
                         <?php endforeach; ?>
