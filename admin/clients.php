@@ -56,7 +56,6 @@ $clients = $stmt->fetchAll(PDO::FETCH_ASSOC);
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
         body { background-color: var(--bg-color); display: flex; }
 
-  
         .sidebar {
             width: 260px;
             height: 100vh;
@@ -83,7 +82,6 @@ $clients = $stmt->fetchAll(PDO::FETCH_ASSOC);
             border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 14px;
         }
 
-         
         .table-container {
             background: var(--white); padding: 20px; border-radius: 12px;
             border: 1px solid var(--border-color); box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
@@ -99,7 +97,7 @@ $clients = $stmt->fetchAll(PDO::FETCH_ASSOC);
         table td { padding: 15px; border-bottom: 1px solid var(--border-color); font-size: 14px; }
 
         .client-info { display: flex; align-items: center; gap: 10px; }
-        .avatar { width: 35px; height: 35px; background: #e2e8f0; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; color: var(--sidebar-color); }
+        .avatar { width: 35px; height: 35px; background: #e2e8f0; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; color: var(--sidebar-color); font-size: 12px; }
 
         .badge { padding: 4px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; }
         .badge-active { background: #dcfce7; color: #166534; }
@@ -112,7 +110,6 @@ $clients = $stmt->fetchAll(PDO::FETCH_ASSOC);
 </head>
 <body>
 
- 
     <div class="sidebar">
         <div class="logo"><i class="fas fa-university"></i> MyBank</div>
         <nav>
@@ -124,7 +121,6 @@ $clients = $stmt->fetchAll(PDO::FETCH_ASSOC);
         </nav>
     </div>
 
-     
     <div class="main-content">
         <div class="header-actions">
             <h1>Liste des Clients</h1>
@@ -141,36 +137,50 @@ $clients = $stmt->fetchAll(PDO::FETCH_ASSOC);
                     <i class="fas fa-search"></i> Filtrer
                 </button>
                 <?php if($search !== ''): ?>
-                    <a href="clients.php" class="btn-icon" style="align-self: center; color: var(--danger);">Effacer</a>
+                    <a href="clients.php" class="btn-icon" style="align-self: center; color: var(--danger); text-decoration: none; font-size: 14px;">Effacer</a>
                 <?php endif; ?>
             </form>
+
             <table>
                 <thead>
                     <tr>
                         <th>Client</th>
                         <th>Numero du compte</th>
                         <th>Email</th>
-                        <th>Sold</th>
+                        <th>Solde</th>
                         <th>Actions</th>
                     </tr>
                 </thead>
                 <tbody>
-                    <?php foreach($clients as $client):?>
-                    <tr>
-                        <td>
-                            <div class="client-info">
-                                <span><?= $client['name']?></span>
-                            </div>
-                        </td>
-                        <td><strong><?= $client['account_number']?></strong></td>
-                        <td><?= $client['email']?></td>
-                        <td> <?= $client['balance']?>dh</td>
-                        <td class="actions-btns">
-                            <button class="btn-icon btn-edit" title="Modifier"><i class="fas fa-edit"></i></button>
-                            <button class="btn-icon btn-delete" title="Supprimer"><i class="fas fa-trash"></i></button>
-                        </td>
-                    </tr>
-                    <?php endforeach; ?>
+                    <?php if (count($clients) > 0): ?>
+                        <?php foreach($clients as $client): 
+                            
+                            $words = explode(" ", $client['name']);
+                            $initials = strtoupper(substr($words[0], 0, 1) . (isset($words[1]) ? substr($words[1], 0, 1) : ''));
+                        ?>
+                        <tr>
+                            <td>
+                                <div class="client-info">
+                                    <div class="avatar"><?= $initials ?></div>
+                                    <span><?= htmlspecialchars($client['name']) ?></span>
+                                </div>
+                            </td>
+                            <td><strong><?= htmlspecialchars($client['account_number']) ?></strong></td>
+                            <td><?= htmlspecialchars($client['email']) ?></td>
+                            <td><span class="badge badge-active"><?= number_format($client['balance'], 2) ?> DH</span></td>
+                            <td class="actions-btns">
+                                <button class="btn-icon btn-edit" title="Modifier"><i class="fas fa-edit"></i></button>
+                                <button class="btn-icon btn-delete" title="Supprimer"><i class="fas fa-trash"></i></button>
+                            </td>
+                        </tr>
+                        <?php endforeach; ?>
+                    <?php else: ?>
+                        <tr>
+                            <td colspan="5" style="text-align: center; padding: 30px; color: var(--text-muted);">
+                                Aucun client trouvé.
+                            </td>
+                        </tr>
+                    <?php endif; ?>
                 </tbody>
             </table>
         </div>
