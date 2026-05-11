@@ -169,7 +169,7 @@ $clients = $stmt->fetchAll(PDO::FETCH_ASSOC);
                             <td><?= htmlspecialchars($client['email']) ?></td>
                             <td><span class="badge badge-active"><?= number_format($client['balance'], 2) ?> DH</span></td>
                             <td class="actions-btns">
-                                <button class="btn-icon btn-edit" title="Modifier"><i class="fas fa-edit"></i></button>
+                                <a href="modifier_clients.php?id=<?=$client['id']?>"  class="btn-icon btn-edit" title="Modifier"><i class="fas fa-edit"></i></a>
                                 <a href="delete_client.php?id=<?=$client['id']?>" class="btn-icon btn-delete" title="Supprimer"> <i class="fas fa-trash"></i></a>
                             </td>
                         </tr>
