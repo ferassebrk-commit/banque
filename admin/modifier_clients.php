@@ -46,6 +46,8 @@ if($_SERVER['REQUEST_METHOD'] == 'POST'){
            
             $client['name'] = $nom;
             $client['email'] = $email;
+            header("Location: clients.php");
+            exit;
         } else {
             $message = "<div style='color: red; margin-bottom: 15px;'>Erreur lors de la mise à jour.</div>";
         }
@@ -221,7 +223,7 @@ if($_SERVER['REQUEST_METHOD'] == 'POST'){
                 </div>
 
                 <div class="footer-actions">
-                    <a href="liste_clients.php" class="btn btn-secondary">Retour à la liste</a>
+                    <a href="clients.php" class="btn btn-secondary">Retour à la liste</a>
                     <button type="submit" class="btn btn-primary">Enregistrer les modifications</button>
                 </div>
             </form>
