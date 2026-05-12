@@ -199,17 +199,9 @@ if($_SERVER['REQUEST_METHOD'] == 'POST'){
                         <label>ID / Référence (Fixe)</label>
                         <input type="text" value="<?php echo htmlspecialchars($client['id']); ?>" readonly>
                     </div>
-
-                    <div class="form-group">
-                        <label>Type de Compte</label>
-                        <select name="type_compte">
-                            <option value="courant" <?php echo ($client['type_compte'] == 'courant') ? 'selected' : ''; ?>>Compte Courant</option>
-                            <option value="epargne" <?php echo ($client['type_compte'] == 'epargne') ? 'selected' : ''; ?>>Compte Épargne</option>
-                        </select>
-                    </div>
                     
                     <div class="form-group full-width">
-                        <label for="nom">Nom complet du titulaire</label>
+                        <label for="nom">Nom complet </label>
                         <input type="text" id="nom" name="nom" value="<?php echo htmlspecialchars($client['nom']); ?>" required>
                     </div>
 
