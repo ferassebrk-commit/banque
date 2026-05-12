@@ -81,7 +81,7 @@ while($row = $stmt->fetch(PDO::FETCH_ASSOC)){
         
         body { background-color: var(--bg-color); display: flex; min-height: 100vh; }
 
-        /* --- Sidebar (Correction Fixe) --- */
+         
         .sidebar {
             width: 260px; height: 100vh; background-color: var(--sidebar-color);
             color: white; position: fixed; padding: 20px;
@@ -96,21 +96,21 @@ while($row = $stmt->fetch(PDO::FETCH_ASSOC)){
         }
         .menu-link:hover, .menu-link.active { background-color: var(--primary-color); color: white; }
 
-        /* --- Main Wrapper (Correction Layout) --- */
+    
         .main-wrapper {
-            margin-left: 260px; /* Important : Éviter le chevauchement avec la sidebar */
+            margin-left: 260px; 
             padding: 40px;
             width: calc(100% - 260px);
         }
-/* Positionne le bloc logout en bas de la sidebar */
+ 
 .logout-box {
-    margin-top: auto; /* Pousse le bouton vers le bas */
+    margin-top: auto;  
     border-top: 1px solid rgba(255, 255, 255, 0.1);
     padding-top: 20px;
 }
 
 .logout-link {
-    color: #ef4444 !important; /* Couleur rouge pour le danger */
+    color: #ef4444 !important;  
 }
 
 .logout-link:hover {
@@ -127,7 +127,7 @@ while($row = $stmt->fetch(PDO::FETCH_ASSOC)){
 
         .content-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 24px; }
         
-        /* Responsive Table/Chart */
+      
         @media (max-width: 1100px) {
             .content-grid { grid-template-columns: 1fr; }
         }
@@ -223,15 +223,28 @@ while($row = $stmt->fetch(PDO::FETCH_ASSOC)){
                 }]
             },
             options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                scales: { 
-                    y: { 
-                        beginAtZero: true,
-                        ticks: { stepSize: 1 } 
-                    } 
-                }
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+        legend: {
+            display: false 
+        }
+    },
+    scales: { 
+        y: { 
+            beginAtZero: true,
+            ticks: { stepSize: 1 },
+            grid: {
+                display: false 
             }
+        },
+        x: {
+            grid: {
+                display: false
+            }
+        }
+    }
+}
         });
     </script>
 </body>
