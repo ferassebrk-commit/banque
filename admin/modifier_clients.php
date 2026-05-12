@@ -11,7 +11,6 @@ $message = "";
 $id = $_GET['id'] ?? null;
 $client = null;
 
- 
 if($id){
     
     $stmt = $conn->prepare("SELECT u.name, u.email, a.balance, a.id as account_id 
@@ -30,7 +29,7 @@ if($id){
     exit;
 }
 
- 
+
 if($_SERVER['REQUEST_METHOD'] == 'POST'){
     $nom = $_POST['nom'];
     $email = $_POST['email'];

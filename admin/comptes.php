@@ -83,7 +83,7 @@
 </head>
 <body>
 
-    <!-- Sidebar -->
+     
     <div class="sidebar">
         <div class="logo"><i class="fas fa-university"></i> MyBank</div>
         <nav>
@@ -95,7 +95,7 @@
         </nav>
     </div>
 
-    <!-- Main Content -->
+    
     <div class="main-content">
         <div class="header-actions">
             <h1>Comptes Bancaires</h1>
@@ -124,7 +124,7 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <!-- Ligne 1 -->
+                     
                     <tr>
                         <td class="rib">1234 5678 9012 3456</td>
                         <td><strong>Ahmed El Amrani</strong></td>
@@ -138,7 +138,7 @@
                         </td>
                     </tr>
                     
-                    <!-- Ligne 2 -->
+                   
                     <tr>
                         <td class="rib">9876 5432 1098 7654</td>
                         <td><strong>Sara Mansouri</strong></td>
