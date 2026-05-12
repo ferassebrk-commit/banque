@@ -145,7 +145,7 @@ while($row = $stmt->fetch(PDO::FETCH_ASSOC)){
 </head>
 <body>
     <aside class="sidebar">
-        <div class="logo"><i class="fas fa-shield-halved"></i> MyBank</div>
+        <div class="logo"><i class="fas fa-university"></i> MyBank</div>
         <nav>
             <a href="dashboard.php" class="menu-link active"><i class="fas fa-home"></i> Dashboard</a>
             <a href="clients.php" class="menu-link"><i class="fas fa-users"></i> Clients</a>
