@@ -1,31 +1,32 @@
 <?php
 session_start();
-require "../configue.php";
+require "../configue.php";  
 
- 
 if(!isset($_SESSION['id'])){
     header("Location:../login.php");
     exit;
 }
 
 $message = ""; 
-
-
-
- 
 $id = $_GET['id'] ?? null;
 $client = null;
 
+ 
 if($id){
-    $stmt = $conn->prepare("SELECT * FROM accounts WHERE user_id = ?");
+    
+    $stmt = $conn->prepare("SELECT u.name, u.email, a.balance, a.id as account_id 
+                            FROM accounts a 
+                            JOIN users u ON a.user_id = u.id 
+                            WHERE a.user_id = ?");
     $stmt->execute([$id]);
-    $client = $stmt->fetch();
+    $client = $stmt->fetch(PDO::FETCH_ASSOC);
     
     if(!$client){
-        die("Client introuvable.");
+        header("Location: liste_clients.php");
+        exit;
     }
 } else {
-    header("Location: liste_clients.php");  
+    header("Location: liste_clients.php");
     exit;
 }
 
@@ -33,23 +34,26 @@ if($id){
 if($_SERVER['REQUEST_METHOD'] == 'POST'){
     $nom = $_POST['nom'];
     $email = $_POST['email'];
-    $solde = $_POST['solde'];
-    $type_compte = $_POST['type_compte'];
-
-    $update = $conn->prepare("UPDATE accounts SET name = ?, email = ?, balance = ?, type_account = ? WHERE id = ?");
+     
     
-    if($update->execute([$nom, $email, $tel, $solde, $status, $type_compte, $id])){
-        $message = "<div style='color: green; margin-bottom: 15px;'>Le compte a été mis à jour avec succès !</div>";
+    try {
        
-        $stmt = $conn->prepare("SELECT * FROM comptes WHERE id = ?");
-        $stmt->execute([$id]);
-        $client = $stmt->fetch();
-    } else {
-        $message = "<div style='color: red; margin-bottom: 15px;'>Erreur lors de la mise à jour.</div>";
+        $update = $conn->prepare("UPDATE users SET name = ?, email = ? WHERE id = ?");
+        
+        if($update->execute([$nom, $email, $id])){
+            $message = "<div style='color: green; padding: 10px; background: #dcfce7; border-radius: 5px; margin-bottom: 15px;'>Le profil a été mis à jour avec succès !</div>";
+            
+           
+            $client['name'] = $nom;
+            $client['email'] = $email;
+        } else {
+            $message = "<div style='color: red; margin-bottom: 15px;'>Erreur lors de la mise à jour.</div>";
+        }
+    } catch (Exception $e) {
+        $message = "<div style='color: red; margin-bottom: 15px;'>Erreur : " . $e->getMessage() . "</div>";
     }
 }
 ?>
-
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -191,18 +195,17 @@ if($_SERVER['REQUEST_METHOD'] == 'POST'){
         
         <div class="card-body">
             <?php echo $message; ?>
-
             <form action="" method="POST">
                 <div class="form-grid">
-                  
+                    
                     <div class="form-group">
-                        <label>ID / Référence (Fixe)</label>
-                        <input type="text" value="<?php echo htmlspecialchars($client['id']); ?>" readonly>
+                        <label>ID Utilisateur (Fixe)</label>
+                        <input type="text" value="<?php echo htmlspecialchars($id); ?>" readonly>
                     </div>
                     
                     <div class="form-group full-width">
-                        <label for="nom">Nom complet </label>
-                        <input type="text" id="nom" name="nom" value="<?php echo htmlspecialchars($client['nom']); ?>" required>
+                        <label for="nom">Nom complet</label>
+                        <input type="text" id="nom" name="nom" value="<?php echo htmlspecialchars($client['name']); ?>" required>
                     </div>
 
                     <div class="form-group">
@@ -212,7 +215,7 @@ if($_SERVER['REQUEST_METHOD'] == 'POST'){
 
                     <div class="form-group">
                         <label for="solde">Solde Actuel (DH)</label>
-                        <input type="number" id="solde" name="solde" step="0.01" value="<?php echo htmlspecialchars($client['solde']); ?>">
+                        <input type="number" id="solde" name="solde" value="<?php echo htmlspecialchars($client['balance']); ?>" >
                     </div>
 
                 </div>
