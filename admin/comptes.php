@@ -23,7 +23,7 @@
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
         body { background-color: var(--bg-color); display: flex; }
 
-        /* --- Sidebar (Identique au Dashboard) --- */
+        
         .sidebar {
             width: 260px; height: 100vh; background-color: var(--sidebar-color);
             color: white; position: fixed; padding: 20px;
@@ -35,7 +35,7 @@
         }
         .menu-link:hover, .menu-link.active { background-color: var(--primary-color); color: white; }
 
-        /* --- Main Content --- */
+         
         .main-content { margin-left: 260px; width: calc(100% - 260px); padding: 30px; }
         
         .header-actions {
@@ -48,7 +48,7 @@
             border: none; cursor: pointer;
         }
 
-        /* --- Table Style --- */
+         
         .table-container {
             background: var(--white); padding: 20px; border-radius: 12px;
             border: 1px solid var(--border-color); box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
@@ -78,7 +78,35 @@
         .actions-btns { display: flex; gap: 10px; }
         .btn-action { border: none; background: #f1f5f9; padding: 8px; border-radius: 6px; cursor: pointer; transition: 0.2s; color: var(--text-main); }
         .btn-action:hover { background: var(--primary-color); color: white; }
+.btn-add {
+    background-color: #007bff; 
+    color: #ffffff;            
+    padding: 10px 20px;        
+    font-size: 16px;           
+    font-weight: bold;       
+    border-radius: 5px;       
+    transition: background-color 0.3s ease, transform 0.1s ease;  
+}
 
+ 
+.btn-add:hover {
+    background-color: #0056b3;  
+}
+
+ 
+.btn-add:focus {
+    outline: none;           
+    box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.5);  
+}
+
+.btn-add:active {
+    transform: scale(0.98);    
+}
+
+
+.btn-add i {
+    margin-right: 8px;          
+}
     </style>
 </head>
 <body>
@@ -97,19 +125,12 @@
 
     
     <div class="main-content">
-        <div class="header-actions">
-            <h1>Comptes Bancaires</h1>
-            <button class="btn-create"><i class="fas fa-plus-circle"></i> Ouvrir un Compte</button>
-        </div>
-
         <div class="table-container">
             <div class="filter-row">
                 <input type="text" class="input-search" placeholder="Rechercher par RIB ou Nom du client...">
-                <select class="btn-action" style="padding: 0 15px;">
-                    <option>Tous les types</option>
-                    <option>Courant</option>
-                    <option>Épargne</option>
-                </select>
+                <button type="submit" class="btn-add" style="border: none; cursor: pointer;">
+                    <i class="fas fa-search"></i> Filtrer
+                </button>
             </div>
             
             <table>
@@ -135,20 +156,6 @@
                             <button class="btn-action" title="Dépôt/Retrait"><i class="fas fa-money-bill-wave"></i></button>
                             <button class="btn-action" title="Voir historique"><i class="fas fa-eye"></i></button>
                             <button class="btn-action" style="color: #ef4444;" title="Bloquer"><i class="fas fa-ban"></i></button>
-                        </td>
-                    </tr>
-                    
-                   
-                    <tr>
-                        <td class="rib">9876 5432 1098 7654</td>
-                        <td><strong>Sara Mansouri</strong></td>
-                        <td><span class="type-badge type-epargne">Épargne</span></td>
-                        <td class="balance">55,000.00 DH</td>
-                        <td>05/01/2026</td>
-                        <td class="actions-btns">
-                            <button class="btn-action"><i class="fas fa-money-bill-wave"></i></button>
-                            <button class="btn-action"><i class="fas fa-eye"></i></button>
-                            <button class="btn-action" style="color: #ef4444;"><i class="fas fa-ban"></i></button>
                         </td>
                     </tr>
                 </tbody>
