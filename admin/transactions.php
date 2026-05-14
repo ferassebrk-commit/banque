@@ -138,31 +138,6 @@
                         <td><button class="btn-view"><i class="fas fa-file-alt"></i></button></td>
                     </tr>
                     
-                    
-                    <tr>
-                        <td>05/05/2026 <small style="color: #94a3b8;">10:15</small></td>
-                        <td>
-                            <span class="type-icon bg-depot"><i class="fas fa-plus"></i></span>
-                            Dépôt Cash
-                        </td>
-                        <td>Guichet Agence 01</td>
-                        <td class="amount amt-pos">+ 5,000.00 DH</td>
-                        <td><span class="status-pill status-ok">Réussi</span></td>
-                        <td><button class="btn-view"><i class="fas fa-file-alt"></i></button></td>
-                    </tr>
-
-                     
-                    <tr>
-                        <td>04/05/2026 <small style="color: #94a3b8;">18:00</small></td>
-                        <td>
-                            <span class="type-icon bg-virement"><i class="fas fa-exchange-alt"></i></span>
-                            Virement Inter.
-                        </td>
-                        <td>Yassine B. <i class="fas fa-arrow-right" style="font-size: 10px;"></i> BMCE Bank</td>
-                        <td class="amount amt-neg">- 8,500.00 DH</td>
-                        <td><span class="status-pill status-pill status-pending">En attente</span></td>
-                        <td><button class="btn-view"><i class="fas fa-check" style="color: var(--success);"></i></button></td>
-                    </tr>
                 </tbody>
             </table>
         </div>
