@@ -10,7 +10,7 @@ if(!isset($_SESSION['id'])){
 
 
 if($_SERVER['REQUEST_METHOD'] == 'GET'){
-    $acc = $_GET['filter']?? null;
+    $acc = trim($_GET['filter'] ?? '');
     if(empty($acc)){
         $sql = ("SELECT * FROM accounts acc
                 JOIN  users u ON u.id = acc.user_id");
@@ -125,12 +125,10 @@ if($_SERVER['REQUEST_METHOD'] == 'GET'){
     border-radius: 5px;       
     transition: background-color 0.3s ease, transform 0.1s ease;  
 }
-
  
 .btn-add:hover {
     background-color: #0056b3;  
 }
-
  
 .btn-add:focus {
     outline: none;           
@@ -141,7 +139,6 @@ if($_SERVER['REQUEST_METHOD'] == 'GET'){
     transform: scale(0.98);    
 }
 
-
 .btn-add i {
     margin-right: 8px;          
 }
@@ -149,7 +146,6 @@ if($_SERVER['REQUEST_METHOD'] == 'GET'){
 </head>
 <body>
 
-     
     <div class="sidebar">
         <div class="logo"><i class="fas fa-university"></i> MyBank</div>
         <nav>
@@ -160,7 +156,6 @@ if($_SERVER['REQUEST_METHOD'] == 'GET'){
             <a href="parametre.php" class="menu-link"><i class="fas fa-cog"></i> Paramètres</a>
         </nav>
     </div>
-
     
     <div class="main-content">
         <div class="table-container">
