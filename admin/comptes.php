@@ -1,3 +1,23 @@
+<?php
+session_start();
+require "../configue.php";
+
+if(!isset($_SESSION['id'])){
+    header("Location:../login.php");
+    exit;
+}
+
+$sql = ("SELECT * FROM accounts acc
+            JOIN  users u ON u.id = acc.user_id");
+$stmt = $conn->prepare($sql);
+$stmt->execute();
+$accounts = $stmt->fetchAll();
+
+?>
+
+
+
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -145,19 +165,19 @@
                     </tr>
                 </thead>
                 <tbody>
-                     
+                    <?php foreach($accounts as $account): ?>
                     <tr>
-                        <td class="rib">1234 5678 9012 3456</td>
-                        <td><strong>Ahmed El Amrani</strong></td>
-                        <td><span class="type-badge type-courant">Courant</span></td>
-                        <td class="balance">14,250.00 DH</td>
-                        <td>12/02/2026</td>
+                        <td class="rib"><?=$account["account_number"]?></td>
+                        <td><strong><?=$account["name"]?></strong></td>
+                        <td class="balance"><?=$account["balance"]?> DH</td>
+                        <td><?=$account["created_at"]?></td>
                         <td class="actions-btns">
                             <button class="btn-action" title="Dépôt/Retrait"><i class="fas fa-money-bill-wave"></i></button>
                             <button class="btn-action" title="Voir historique"><i class="fas fa-eye"></i></button>
                             <button class="btn-action" style="color: #ef4444;" title="Bloquer"><i class="fas fa-ban"></i></button>
                         </td>
                     </tr>
+                    <?php endforeach; ?>
                 </tbody>
             </table>
         </div>
