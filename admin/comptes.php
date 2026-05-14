@@ -7,11 +7,29 @@ if(!isset($_SESSION['id'])){
     exit;
 }
 
-$sql = ("SELECT * FROM accounts acc
-            JOIN  users u ON u.id = acc.user_id");
-$stmt = $conn->prepare($sql);
-$stmt->execute();
-$accounts = $stmt->fetchAll();
+
+
+if($_SERVER['REQUEST_METHOD'] == 'GET'){
+    $acc = $_GET['filter']?? null;
+    if(empty($acc)){
+        $sql = ("SELECT * FROM accounts acc
+                JOIN  users u ON u.id = acc.user_id");
+        $stmt = $conn->prepare($sql);
+        $stmt->execute();
+    }else{
+        
+
+        $sql = ("SELECT * FROM accounts acc 
+            JOIN  users u ON u.id = acc.user_id
+            WHERE account_number = :acc 
+            OR u.name = :acc");
+        $stmt = $conn->prepare($sql);
+        $stmt->execute([':acc' => $acc]);
+        
+    }
+    $accounts = $stmt->fetchAll(); 
+}
+
 
 ?>
 
@@ -147,10 +165,12 @@ $accounts = $stmt->fetchAll();
     <div class="main-content">
         <div class="table-container">
             <div class="filter-row">
-                <input type="text" class="input-search" placeholder="Rechercher par RIB ou Nom du client...">
-                <button type="submit" class="btn-add" style="border: none; cursor: pointer;">
-                    <i class="fas fa-search"></i> Filtrer
-                </button>
+                <form action="" method="GET">
+                    <input type="text" name="filter" class="input-search" placeholder="Rechercher par RIB ou Nom du client...">
+                    <button type="submit" class="btn-add" style="border: none; cursor: pointer;">
+                        <i class="fas fa-search"></i> Filtrer
+                    </button>
+                </form>
             </div>
             
             <table>
