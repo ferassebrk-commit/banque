@@ -176,7 +176,6 @@ if($_SERVER['REQUEST_METHOD'] == 'GET'){
                         <th>Type</th>
                         <th>Solde</th>
                         <th>Date Ouverture</th>
-                        <th>Actions</th>
                     </tr>
                 </thead>
                 <tbody>
