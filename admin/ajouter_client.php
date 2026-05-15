@@ -84,11 +84,11 @@ if($_SERVER['REQUEST_METHOD'] == 'POST'){
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Ajouter Client</title>
 
-    <!-- Google Font -->
+  
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
-    <!-- Icons -->
+    
     <link rel="stylesheet"
     href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
@@ -103,7 +103,7 @@ if($_SERVER['REQUEST_METHOD'] == 'POST'){
 
         body{
             min-height:100vh;
-            background:linear-gradient(135deg,#0f172a,#1e3a8a);
+            background: linear-gradient(135deg, #ffffff, #cbd5e1);
             display:flex;
             justify-content:center;
             align-items:center;
@@ -124,7 +124,7 @@ if($_SERVER['REQUEST_METHOD'] == 'POST'){
         .title{
             text-align:center;
             margin-bottom:35px;
-            color:white;
+            color:rgb(37, 100, 235);
         }
 
         .title h1{
@@ -133,7 +133,7 @@ if($_SERVER['REQUEST_METHOD'] == 'POST'){
         }
 
         .title p{
-            color:#cbd5e1;
+            color:rgb(0, 0, 0);;
             font-size:15px;
         }
 
@@ -143,7 +143,7 @@ if($_SERVER['REQUEST_METHOD'] == 'POST'){
 
         .form-group label{
             display:block;
-            color:white;
+            color:rgb(37, 100, 235);
             margin-bottom:8px;
             font-size:14px;
             font-weight:500;
@@ -174,7 +174,7 @@ if($_SERVER['REQUEST_METHOD'] == 'POST'){
         }
 
         .input-box input::placeholder{
-            color:#cbd5e1;
+            color:rgba(0, 0, 0, 0.9);
         }
 
         .input-box input:focus{
