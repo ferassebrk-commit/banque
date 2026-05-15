@@ -1,3 +1,24 @@
+<?php
+session_start();
+require "../configue.php";
+if(!isset($_SESSION['id'])){
+    header("Location:../login.php");
+    exit;
+}
+$sql = "SELECT 
+            tr.*,  
+            sender_user.name AS sender_name,    
+            receiver_user.name AS receiver_name  
+        FROM transactions tr
+        JOIN accounts sender_acc ON sender_acc.id = tr.sender_account
+        JOIN users sender_user ON sender_user.id = sender_acc.user_id
+        JOIN accounts receiver_acc ON receiver_acc.id = tr.receiver_account
+        JOIN users receiver_user ON receiver_user.id = receiver_acc.user_id";
+$stmt = $conn->prepare($sql);
+$stmt->execute();
+$transferts = $stmt->fetchAll();
+?>
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -125,19 +146,19 @@
                     </tr>
                 </thead>
                 <tbody>
-                   
+                   <?php foreach($transferts as $transfert):?>
                     <tr>
-                        <td>05/05/2026 <small style="color: #94a3b8;">14:30</small></td>
+                        <td><?= $transfert['created_at']?> <small style="color: #94a3b8;">14:30</small></td>
                         <td>
                             <span class="type-icon bg-virement"><i class="fas fa-exchange-alt"></i></span>
-                            Virement
+                            <?= $transfert['type']?>
                         </td>
-                        <td>Ahmed E. <i class="fas fa-arrow-right" style="font-size: 10px;"></i> Sara M.</td>
-                        <td class="amount amt-neg">- 1,200.00 DH</td>
-                        <td><span class="status-pill status-ok">Réussi</span></td>
+                        <td><?= $transfert['sender_name']?> <i class="fas fa-arrow-right" style="font-size: 10px;"></i><?=$transfert['receiver_name']?></td>
+                        <td class="amount amt-neg"><?= $transfert['amount']?>DH</td>
+                        <td><span class="status-pill status-ok"><?=$transfert['amount']?></span></td>
                         <td><button class="btn-view"><i class="fas fa-file-alt"></i></button></td>
                     </tr>
-                    
+                    <?php endforeach ; ?>
                 </tbody>
             </table>
         </div>
