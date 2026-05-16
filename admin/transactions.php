@@ -148,14 +148,32 @@ $transferts = $stmt->fetchAll();
                 <tbody>
                    <?php foreach($transferts as $transfert):?>
                     <tr>
-                        <td><?= $transfert['created_at']?> <small style="color: #94a3b8;">14:30</small></td>
+                        <td><?= $transfert['created_at']?></td>
                         <td>
-                            <span class="type-icon bg-virement"><i class="fas fa-exchange-alt"></i></span>
+                            <?php if($transfert['type'] ==  "deposit"){?>
+                                <span class="type-icon bg-depot"><i class="fas fa-exchange-alt"></i></span>
                             <?= $transfert['type']?>
+                            <?php }elseif($transfert['type'] ==  "transfer"){?>
+                                <span class="type-icon bg-virement"><i class="fas fa-exchange-alt"></i></span>
+                            <?= $transfert['type']?>
+                            <?php }else{ ?>
+                            <span class="type-icon bg-retrait"><i class="fas fa-exchange-alt"></i></span>
+                            <?= $transfert['type']?>
+                            <?php }?>
                         </td>
-                        <td><?= $transfert['sender_name']?> <i class="fas fa-arrow-right" style="font-size: 10px;"></i><?=$transfert['receiver_name']?></td>
-                        <td class="amount amt-neg"><?= $transfert['amount']?>DH</td>
-                        <td><span class="status-pill status-ok"><?=$transfert['amount']?></span></td>
+                        <td>
+                            <?= htmlspecialchars($transfert['sender_name']) ?> 
+                            <?php if ($transfert['receiver_name'] !== $transfert['sender_name']) { ?>
+                                <i class="fas fa-arrow-right" style="font-size: 10px;"></i> 
+                                <?php echo htmlspecialchars($transfert['receiver_name']); ?>
+                            <?php } ?>
+                        </td>
+                        <?php if($transfert['type'] ==  'deposit'){?>
+                            <td class="amount amt-pos"> + <?= $transfert['amount']?>DH</td>
+                        <?php } else{?>
+                                    <td class="amount amt-neg"> - <?= $transfert['amount']?>DH</td>
+                        <?php }?>
+                        <td><span class="status-pill status-ok"><?=$transfert['status']?></span></td>
                         <td><button class="btn-view"><i class="fas fa-file-alt"></i></button></td>
                     </tr>
                     <?php endforeach ; ?>
