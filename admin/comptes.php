@@ -187,7 +187,9 @@ if($_SERVER['REQUEST_METHOD'] == 'GET'){
                         <td><?=$account["created_at"]?></td>
                         <td class="actions-btns">
                             <button class="btn-action" title="Dépôt/Retrait"><i class="fas fa-money-bill-wave"></i></button>
-                            <button class="btn-action" title="Voir historique"><i class="fas fa-eye"></i></button>
+                            <a href="historique.php?account_id=<?= $account['id'] ?>" class="btn-action" title="Voir historique">
+                                <i class="fas fa-eye"></i>
+                            </a>
                             <button class="btn-action" style="color: #ef4444;" title="Bloquer"><i class="fas fa-ban"></i></button>
                         </td>
                     </tr>
