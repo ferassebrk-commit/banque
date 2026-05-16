@@ -147,11 +147,16 @@ if (isset($_GET['account_id']) && intval($_GET['account_id']) > 0) {
             background-color: #fee2e2;
             color: #b91c1c;
         }
+        .badge-virement {
+            background-color: #fef3c7;
+            color: #d97706;           
+        }
         .amount {
             font-weight: 600;
         }
-        .amt-pos { color: #16a34a; }
-        .amt-neg { color: #dc2626; }
+        .amt-pos { color: #16a34a; }     
+        .amt-neg { color: #dc2626; }     
+        .amt-warn { color: #d97706; }   
     </style>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
@@ -195,19 +200,33 @@ if (isset($_GET['account_id']) && intval($_GET['account_id']) > 0) {
                     <td>
                         <?php if($transfert['type'] == "deposit"){ ?>
                             <span class="badge badge-in"><i class="fas fa-arrow-down"></i> Dépôt</span>
-                        <?php } elseif($transfert['type'] == "withdrawal"){ ?>
+                        <?php } elseif($transfert['type'] == "withdraw"){ ?>
                             <span class="badge badge-out"><i class="fas fa-arrow-up"></i> Retrait</span>
                         <?php } else { ?>
-                            <span class="badge <?= $is_incoming ? 'badge-in' : 'badge-out' ?>">
+                            <span class="badge badge-virement">
                                 <i class="fas fa-exchange-alt"></i> Virement <?= $is_incoming ? '(Reçu)' : '(Envoyé)' ?>
                             </span>
                         <?php } ?>
                     </td>
-                    <td class="amount <?= $is_incoming ? 'amt-pos' : 'amt-neg' ?>">
-                        <?= $is_incoming ? '+' : '-' ?> <?= number_format($transfert['amount'], 2) ?> DH
+                    <td class="amount <?php 
+                        if ($transfert['type'] == 'transfer') {
+                            echo 'amt-warn'; 
+                        } else {
+                            echo $is_incoming ? 'amt-pos' : 'amt-neg'; 
+                        }
+                    ?>">
+                        <?php 
+                        if ($transfert['type'] == 'deposit') {
+                            echo '+ ';
+                        } elseif ($transfert['type'] == 'withdrawal') {
+                            echo '- ';
+                        } else {
+                                    
+                            echo $is_incoming ? '+ ' : '- ';
+                        }
+                        ?>
+                        <?= number_format($transfert['amount'], 2) ?> DH
                     </td>
-                    <td><span class="badge badge-in" style="background-color: #e0f2fe; color: #0369a1;"><?= htmlspecialchars($transfert['status'] ?? 'Succès') ?></span></td>
-                </tr>
                 <?php endforeach; ?>
             </tbody>
         </table>
