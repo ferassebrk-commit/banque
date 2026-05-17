@@ -16,7 +16,7 @@ $account_id = 0;
 
 if (isset($_GET['account_id']) && intval($_GET['account_id']) > 0) {
     $user_id = intval($_GET['account_id']);  
-    
+    $name = $_GET['name'];
      
     $stmt_acc = $conn->prepare("SELECT id FROM accounts WHERE user_id = :user_id LIMIT 1");
     $stmt_acc->execute(['user_id' => $user_id]);
@@ -56,12 +56,6 @@ if (isset($_GET['account_id']) && intval($_GET['account_id']) > 0) {
                 }
             }
         }
-    } else {
-       
-        echo "<div style='background:#fee2e2; color:#b91c1c; padding:15px; margin:20px; border-radius:8px; font-weight:bold;'>";
-        echo "🚨 Had l-User (ID: $user_id) ma-3ndo 7ta compte linked f la table 'accounts'!";
-        echo "</div>";
-        exit;
     }
     
 } else {
@@ -163,7 +157,7 @@ if (isset($_GET['account_id']) && intval($_GET['account_id']) > 0) {
 <body>
 
 <div class="container">
-    <h2>Historique & Statistiques du Compte N° <?= $account_id ?></h2>
+    <h2>Historique & Statistiques du Compte de : <?= $name ?></h2>
 
  
     <div class="chart-section">
@@ -232,40 +226,37 @@ if (isset($_GET['account_id']) && intval($_GET['account_id']) > 0) {
         </table>
     </div>
 </div>
-
 <script>
     const ctx = document.getElementById('transactionChart').getContext('2d');
     
- 
     const totalEntree = <?= $total_entree ?>;
     const totalSortie = <?= $total_sortie ?>;
 
     const myChart = new Chart(ctx, {
-        type: 'bar', 
+        type: 'doughnut', 
         data: {
             labels: ['Argent Reçu (Entrées)', 'Argent Envoyé (Sorties)'],
             datasets: [{
                 label: 'Total des mouvements (DH)',
                 data: [totalEntree, totalSortie], 
                 backgroundColor: [
-                    '#22c55e', 
+                    '#22c55e',  
                     '#ef4444'  
                 ],
-                borderWidth: 1,
-                borderRadius: 6
+                borderWidth: 2,       
+                borderColor: '#ffffff'
             }]
         },
         options: {
             responsive: true,
             maintainAspectRatio: false,
-            scales: {
-                y: {
-                    beginAtZero: true
+            plugins: {
+                legend: {
+                    position: 'top',  
                 }
             }
         }
     });
 </script>
-
 </body>
 </html>
