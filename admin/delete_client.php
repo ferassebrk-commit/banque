@@ -9,6 +9,7 @@ if(!isset($_SESSION['id'])){
 if($_SERVER['REQUEST_METHOD'] == 'GET'){
     
     $id = $_GET['id']?? null;
+    
     if($id){
         $sql = ("DELETE FROM accounts WHERE user_id = :id");
         $stmt = $conn->prepare($sql);
