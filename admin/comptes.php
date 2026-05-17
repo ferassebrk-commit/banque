@@ -141,6 +141,32 @@ if($_SERVER['REQUEST_METHOD'] == 'GET'){
 .btn-add i {
     margin-right: 8px;          
 }
+
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 50px;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: capitalize;
+}
+
+ 
+.status-active {
+    background-color: #dcfce7;  
+    color: #15803d;           
+}
+
+ 
+.status-blocked {
+    background-color: #fee2e2;  
+    color: #b91c1c;             
+}
+.font-xs {
+    font-size: 7px;
+}
     </style>
 </head>
 <body>
@@ -172,8 +198,8 @@ if($_SERVER['REQUEST_METHOD'] == 'GET'){
                     <tr>
                         <th>RIB / Numéro</th>
                         <th>Client</th>
-                        <th>Type</th>
                         <th>Solde</th>
+                        <th> Status <th>
                         <th>Date Ouverture</th>
                     </tr>
                 </thead>
@@ -184,6 +210,17 @@ if($_SERVER['REQUEST_METHOD'] == 'GET'){
                         <td class="rib"><?=$account["account_number"]?></td>
                         <td><strong><?=$account["name"]?></strong></td>
                         <td class="balance"><?=$account["balance"]?> DH</td>
+                        <td>
+                            <?php if (strtolower(trim($account['status'] ?? 'Active')) == 'blocked'): ?>
+                                <span class="status-badge status-blocked">
+                                    <i class="fas fa-circle font-xs"></i> Bloqué
+                                </span>
+                            <?php else: ?>
+                                <span class="status-badge status-active">
+                                    <i class="fas fa-circle font-xs"></i> Actif
+                                </span>
+                            <?php endif; ?>
+                        </td>
                         <td><?=$account["created_at"]?></td>
                         <td class="actions-btns">
                             <button class="btn-action" title="Dépôt/Retrait"><i class="fas fa-money-bill-wave"></i></button>
