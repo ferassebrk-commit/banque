@@ -25,7 +25,6 @@ if($_SERVER['REQUEST_METHOD'] == 'GET'){
             OR u.name = :acc");
         $stmt = $conn->prepare($sql);
         $stmt->execute([':acc' => $acc]);
-        
     }
     $accounts = $stmt->fetchAll(); 
 }
@@ -181,14 +180,16 @@ if($_SERVER['REQUEST_METHOD'] == 'GET'){
                 <tbody>
                     <?php foreach($accounts as $account): ?>
                     <tr>
+                        
                         <td class="rib"><?=$account["account_number"]?></td>
                         <td><strong><?=$account["name"]?></strong></td>
                         <td class="balance"><?=$account["balance"]?> DH</td>
                         <td><?=$account["created_at"]?></td>
                         <td class="actions-btns">
                             <button class="btn-action" title="Dépôt/Retrait"><i class="fas fa-money-bill-wave"></i></button>
-                            <a href="historique.php?account_id=<?= $account['id'] ?>" class="btn-action" title="Voir historique">
+                            <a href="historique.php?account_id=<?= $account['id']?>&name=<?=$account["name"]?>" class="btn-action" title="Voir historique">
                                 <i class="fas fa-eye"></i>
+                            </a>
                             </a>
                             <button class="btn-action" style="color: #ef4444;" title="Bloquer"><i class="fas fa-ban"></i></button>
                         </td>
