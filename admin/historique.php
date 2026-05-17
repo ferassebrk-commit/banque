@@ -91,18 +91,6 @@ if (isset($_GET['account_id']) && intval($_GET['account_id']) > 0) {
             margin-bottom: 20px;
             color: #0f172a;
         }
-        .chart-section {
-            background: #ffffff;
-            padding: 20px;
-            border-radius: 12px;
-            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
-            margin-bottom: 30px;
-        }
-        .chart-container {
-            position: relative;
-            max-height: 350px;
-            width: 100%;
-        }
         .table-section {
             background: #ffffff;
             border-radius: 12px;
@@ -157,14 +145,7 @@ if (isset($_GET['account_id']) && intval($_GET['account_id']) > 0) {
 <body>
 
 <div class="container">
-    <h2>Historique & Statistiques du Compte de : <?= $name ?></h2>
-
- 
-    <div class="chart-section">
-        <div class="chart-container">
-            <canvas id="transactionChart"></canvas>
-        </div>
-    </div>
+    <h2>Historique du Compte de : <span style="color: #ef4444; font-weight: 700;"><?= htmlspecialchars($name) ?></span></h2>
  
     <div class="table-section">
         <table>
@@ -226,37 +207,5 @@ if (isset($_GET['account_id']) && intval($_GET['account_id']) > 0) {
         </table>
     </div>
 </div>
-<script>
-    const ctx = document.getElementById('transactionChart').getContext('2d');
-    
-    const totalEntree = <?= $total_entree ?>;
-    const totalSortie = <?= $total_sortie ?>;
-
-    const myChart = new Chart(ctx, {
-        type: 'doughnut', 
-        data: {
-            labels: ['Argent Reçu (Entrées)', 'Argent Envoyé (Sorties)'],
-            datasets: [{
-                label: 'Total des mouvements (DH)',
-                data: [totalEntree, totalSortie], 
-                backgroundColor: [
-                    '#22c55e',  
-                    '#ef4444'  
-                ],
-                borderWidth: 2,       
-                borderColor: '#ffffff'
-            }]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-                legend: {
-                    position: 'top',  
-                }
-            }
-        }
-    });
-</script>
 </body>
 </html>
