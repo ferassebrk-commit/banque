@@ -191,7 +191,7 @@ if($_SERVER['REQUEST_METHOD'] == 'GET'){
                                 <i class="fas fa-eye"></i>
                             </a>
                             </a>
-                            <button class="btn-action" style="color: #ef4444;" title="Bloquer"><i class="fas fa-ban"></i></button>
+                            <a href="block.php?account_id=<?=$account['id']?>" class="btn-action" style="color: #ef4444;" title="Bloquer"><i class="fas fa-ban"></i></button>
                         </td>
                     </tr>
                     <?php endforeach; ?>
