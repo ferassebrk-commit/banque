@@ -1,24 +1,59 @@
 <?php
 session_start();
 require "../configue.php";
+
 if(!isset($_SESSION['id'])){
     header("Location:../login.php");
     exit;
 }
+
 $sql = "SELECT 
             tr.*,  
             sender_user.name AS sender_name,    
             receiver_user.name AS receiver_name  
         FROM transactions tr
-        JOIN accounts sender_acc ON sender_acc.id = tr.sender_account
-        JOIN users sender_user ON sender_user.id = sender_acc.user_id
-        JOIN accounts receiver_acc ON receiver_acc.id = tr.receiver_account
-        JOIN users receiver_user ON receiver_user.id = receiver_acc.user_id";
-$stmt = $conn->prepare($sql);
-$stmt->execute();
-$transferts = $stmt->fetchAll();
-?>
+        LEFT JOIN accounts sender_acc ON sender_acc.id = tr.sender_account
+        LEFT JOIN users sender_user ON sender_user.id = sender_acc.user_id
+        LEFT JOIN accounts receiver_acc ON receiver_acc.id = tr.receiver_account
+        LEFT JOIN users receiver_user ON receiver_user.id = receiver_acc.user_id";
 
+$whereConditions = [];
+$params = [];
+
+if ($_SERVER['REQUEST_METHOD'] === 'GET') {
+    $RIB = $_GET['RIB'] ?? null;
+    $choix = $_GET['choix'] ?? null;
+    $date = $_GET['date'] ?? null;
+
+    if (!empty($RIB)) {
+        $whereConditions[] = "(sender_acc.account_number = :rib OR receiver_acc.account_number = :rib)";
+        $params[':rib'] = $RIB;
+    }
+
+    if (!empty($choix) && $choix !== 'all') {
+        $whereConditions[] = "tr.type = :type";
+        $params[':type'] = $choix;
+    }
+ 
+    if (!empty($date)) {
+        $whereConditions[] = "DATE(tr.created_at) = :date";
+        $params[':date'] = $date;
+    }
+}
+
+ 
+if (!empty($whereConditions)) {
+    $sql .= " WHERE " . implode(" AND ", $whereConditions);
+}
+
+ 
+$sql .= " ORDER BY tr.created_at DESC";
+
+ 
+$stmt = $conn->prepare($sql);
+$stmt->execute($params);
+$transferts = $stmt->fetchAll(PDO::FETCH_ASSOC); 
+?>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -125,14 +160,26 @@ $transferts = $stmt->fetchAll();
         <div class="table-container">
             <div class="filter-bar">
                 <form action="" method="GET">
-                    <input type="text" name="ID" placeholder="Rechercher par ID ou RIB..." style="flex: 2;">
+                    <input type="text" name="RIB" placeholder="Rechercher par RIB..." style="flex: 2;">
                     <select name="choix" style="flex: 1;">
-                        <option>Tous les types</option>
-                        <option>Virement</option>
-                        <option>Dépôt</option>
-                        <option>Retrait</option>
+                        <option value="all">Tous les types</option>
+  
+                        <option value="transfer" <?php echo (isset($_GET['choix']) && $_GET['choix'] === 'transfer') ? 'selected' : ''; ?>>
+                            Virement (Transfert)
+                        </option>
+                        
+                        <option value="deposit" <?php echo (isset($_GET['choix']) && $_GET['choix'] === 'deposit') ? 'selected' : ''; ?>>
+                            Dépôt (Deposit)
+                        </option>
+                    
+                        <option value="withdraw" <?php echo (isset($_GET['choix']) && $_GET['choix'] === 'withdraw') ? 'selected' : ''; ?>>
+                            Retrait (Withdraw)
+                        </option>
                     </select>
                     <input type="date" name="date" style="flex: 1;">
+                    <button type="submit" name="cherhcher" class="btn-view" style="background: var(--primary-color); color: white; padding: 10px 20px;">
+                        <i class="fas fa-search"></i> Chercher
+                    </button>
                 </form>
             </div>
             
