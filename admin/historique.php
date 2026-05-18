@@ -71,6 +71,8 @@ if (isset($_GET['account_id']) && intval($_GET['account_id']) > 0) {
     <title>Historique du Compte</title>
  
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="icon" href="../icon's/icon_Banque.png">
+    
     <style>
         * {
             margin: 0;
