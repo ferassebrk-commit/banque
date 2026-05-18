@@ -46,7 +46,7 @@ $transfer_total = ($stats_data['transfer'] ?? 0) + ($stats_data['withdraw'] ?? 0
     <title>Dashboard | MyBank</title>
     <link rel="stylesheet" href="style.css">
     <link rel="icon" href="icon's/icon_Banque.png">
-    <!-- Chart.js -->
+ 
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
         .account-box {
