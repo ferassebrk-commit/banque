@@ -124,14 +124,16 @@ $transferts = $stmt->fetchAll();
 
         <div class="table-container">
             <div class="filter-bar">
-                <input type="text" placeholder="Rechercher par ID ou RIB..." style="flex: 2;">
-                <select style="flex: 1;">
-                    <option>Tous les types</option>
-                    <option>Virement</option>
-                    <option>Dépôt</option>
-                    <option>Retrait</option>
-                </select>
-                <input type="date" style="flex: 1;">
+                <form action="" method="GET">
+                    <input type="text" name="ID" placeholder="Rechercher par ID ou RIB..." style="flex: 2;">
+                    <select name="choix" style="flex: 1;">
+                        <option>Tous les types</option>
+                        <option>Virement</option>
+                        <option>Dépôt</option>
+                        <option>Retrait</option>
+                    </select>
+                    <input type="date" name="date" style="flex: 1;">
+                </form>
             </div>
             
             <table>
