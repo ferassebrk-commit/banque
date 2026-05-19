@@ -224,12 +224,20 @@ if($_SERVER['REQUEST_METHOD'] == 'GET'){
                         </td>
                         <td><?=$account["created_at"]?></td>
                         <td class="actions-btns">
-                            <button class="btn-action" title="Dépôt/Retrait"><i class="fas fa-money-bill-wave"></i></button>
+                            <!-- Bouton Voir historique -->
                             <a href="historique.php?account_id=<?= $account['id']?>&name=<?=$account["name"]?>" class="btn-action" title="Voir historique">
                                 <i class="fas fa-eye"></i>
                             </a>
+
+                            <!-- NOUVEAU : Bouton Statistiques parfaitement aligné (uniquement l'icône) -->
+                            <a href="statistiques.php?id=<?= $account['id'] ?>" class="btn-action" style="color: #5eff00f1;" title="Statistiques">
+                                <i class="fas fa-chart-bar"></i>
                             </a>
-                            <a href="block.php?account_id=<?=$account['id']?>" class="btn-action" style="color: #ef4444;" title="Bloquer"><i class="fas fa-ban"></i></button>
+
+                            <!-- Bouton Bloquer (Correction : remplacement de la balise de fermeture </button> par </a>) -->
+                            <a href="block.php?account_id=<?=$account['id']?>" class="btn-action" style="color: #ef4444;" title="Bloquer">
+                                <i class="fas fa-ban"></i>
+                            </a>
                         </td>
                     </tr>
                     <?php endforeach; ?>
