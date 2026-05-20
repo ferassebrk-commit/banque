@@ -83,26 +83,6 @@
         <div class="settings-container">
             <h1 style="margin-bottom: 30px;">Paramètres du système</h1>
 
-            <!-- Section 1: Général -->
-            <div class="section-card">
-                <div class="section-title"><i class="fas fa-globe"></i> Configuration Générale</div>
-                <form action="update_settings.php" method="POST">
-                    <div class="form-group">
-                        <label>Nom de la plateforme</label>
-                        <input type="text" class="form-control" value="MyBank Morocco">
-                    </div>
-                    <div class="form-group">
-                        <label>Email de support</label>
-                        <input type="email" class="form-control" value="contact@mybank.ma">
-                    </div>
-                    <div class="form-group">
-                        <label>Frais de virement (%)</label>
-                        <input type="number" step="0.1" class="form-control" value="0.5">
-                    </div>
-                    <button type="submit" class="btn-save">Enregistrer les modifications</button>
-                </form>
-            </div>
-
             <!-- Section 3: Admin Profile -->
             <div class="section-card">
                 <div class="section-title"><i class="fas fa-user-lock"></i> Mon Compte Admin</div>
