@@ -2,16 +2,20 @@
 session_start();
 require "../configue.php";
 
- 
 if(!isset($_SESSION['id'])){
     header("Location:../login.php");
     exit;
 }
 
- 
 if (isset($_GET['account_id']) && intval($_GET['account_id']) > 0) {
     $user_id = intval($_GET['account_id']);  
- 
+    
+     
+    $search_param = "";
+    if (isset($_GET['search']) && !empty(trim($_GET['search']))) {
+        $search_param = "&filter=" . urlencode(trim($_GET['search']));  
+    }
+
     $sql = "SELECT status FROM accounts WHERE user_id = :user_id LIMIT 1";
     $stmt = $conn->prepare($sql);
     $stmt->execute([':user_id' => $user_id]);
@@ -20,7 +24,6 @@ if (isset($_GET['account_id']) && intval($_GET['account_id']) > 0) {
     if ($acc) {
         $current_status = strtolower(trim($acc['status']));
 
-         
         if ($current_status == 'blocked') {
             $sql = "UPDATE accounts SET status = 'Active' WHERE user_id = :user_id";
             $msg = "activated_success";
@@ -29,10 +32,10 @@ if (isset($_GET['account_id']) && intval($_GET['account_id']) > 0) {
             $msg = "blocked_success";
         }
         
-         
         $stmt = $conn->prepare($sql);
         if ($stmt->execute([':user_id' => $user_id])) {
-            header("Location: comptes.php?msg=" . $msg);
+             
+            header("Location: comptes.php?msg=" . $msg . $search_param);
             exit;
         } else {
             echo "Erreur lors de la modification du statut.";
@@ -55,7 +58,8 @@ if (isset($_GET['account_id']) && intval($_GET['account_id']) > 0) {
             }
             $stmt = $conn->prepare($sql);
             if ($stmt->execute([':id' => $user_id])) {
-                header("Location: comptes.php?msg=" . $msg);
+               
+                header("Location: comptes.php?msg=" . $msg . $search_param);
                 exit;
             }
         } else {
