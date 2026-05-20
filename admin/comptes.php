@@ -7,20 +7,19 @@ if(!isset($_SESSION['id'])){
     exit;
 }
 
-
+ 
+$acc = '';
 
 if($_SERVER['REQUEST_METHOD'] == 'GET'){
     $acc = trim($_GET['filter'] ?? '');
     if(empty($acc)){
         $sql = ("SELECT * FROM accounts acc
-                JOIN  users u ON u.id = acc.user_id");
+                JOIN   users u ON u.id = acc.user_id");
         $stmt = $conn->prepare($sql);
         $stmt->execute();
     }else{
-        
-
         $sql = ("SELECT * FROM accounts acc 
-            JOIN  users u ON u.id = acc.user_id
+            JOIN   users u ON u.id = acc.user_id
             WHERE account_number = :acc 
             OR u.name = :acc");
         $stmt = $conn->prepare($sql);
@@ -28,12 +27,7 @@ if($_SERVER['REQUEST_METHOD'] == 'GET'){
     }
     $accounts = $stmt->fetchAll(); 
 }
-
-
 ?>
-
-
-
 
 <!DOCTYPE html>
 <html lang="fr">
@@ -61,7 +55,6 @@ if($_SERVER['REQUEST_METHOD'] == 'GET'){
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
         body { background-color: var(--bg-color); display: flex; }
 
-        
         .sidebar {
             width: 260px; height: 100vh; background-color: var(--sidebar-color);
             color: white; position: fixed; padding: 20px;
@@ -73,7 +66,6 @@ if($_SERVER['REQUEST_METHOD'] == 'GET'){
         }
         .menu-link:hover, .menu-link.active { background-color: var(--primary-color); color: white; }
 
-         
         .main-content { margin-left: 260px; width: calc(100% - 260px); padding: 30px; }
         
         .header-actions {
@@ -86,7 +78,6 @@ if($_SERVER['REQUEST_METHOD'] == 'GET'){
             border: none; cursor: pointer;
         }
 
-         
         .table-container {
             background: var(--white); padding: 20px; border-radius: 12px;
             border: 1px solid var(--border-color); box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
@@ -116,58 +107,57 @@ if($_SERVER['REQUEST_METHOD'] == 'GET'){
         .actions-btns { display: flex; gap: 10px; }
         .btn-action { border: none; background: #f1f5f9; padding: 8px; border-radius: 6px; cursor: pointer; transition: 0.2s; color: var(--text-main); }
         .btn-action:hover { background: var(--primary-color); color: white; }
-.btn-add {
-    background-color: #007bff; 
-    color: #ffffff;            
-    padding: 10px 20px;        
-    font-size: 16px;           
-    font-weight: bold;       
-    border-radius: 5px;       
-    transition: background-color 0.3s ease, transform 0.1s ease;  
-}
- 
-.btn-add:hover {
-    background-color: #0056b3;  
-}
- 
-.btn-add:focus {
-    outline: none;           
-    box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.5);  
-}
+        
+        .btn-add {
+            background-color: #007bff; 
+            color: #ffffff;            
+            padding: 10px 20px;        
+            font-size: 16px;           
+            font-weight: bold;       
+            border-radius: 5px;       
+            transition: background-color 0.3s ease, transform 0.1s ease;  
+        }
+         
+        .btn-add:hover {
+            background-color: #0056b3;  
+        }
+         
+        .btn-add:focus {
+            outline: none;           
+            box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.5);  
+        }
 
-.btn-add:active {
-    transform: scale(0.98);    
-}
+        .btn-add:active {
+            transform: scale(0.98);    
+        }
 
-.btn-add i {
-    margin-right: 8px;          
-}
+        .btn-add i {
+            margin-right: 8px;          
+        }
 
-.status-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 6px 12px;
-    border-radius: 50px;
-    font-size: 12px;
-    font-weight: 600;
-    text-transform: capitalize;
-}
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: 50px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: capitalize;
+        }
 
- 
-.status-active {
-    background-color: #dcfce7;  
-    color: #15803d;           
-}
+        .status-active {
+            background-color: #dcfce7;  
+            color: #15803d;            
+        }
 
- 
-.status-blocked {
-    background-color: #fee2e2;  
-    color: #b91c1c;             
-}
-.font-xs {
-    font-size: 7px;
-}
+        .status-blocked {
+            background-color: #fee2e2;  
+            color: #b91c1c;             
+        }
+        .font-xs {
+            font-size: 7px;
+        }
     </style>
 </head>
 <body>
@@ -187,7 +177,8 @@ if($_SERVER['REQUEST_METHOD'] == 'GET'){
         <div class="table-container">
             <div class="filter-row">
                 <form action="" method="GET">
-                    <input type="text" name="filter" class="input-search" placeholder="Rechercher par RIB ou Nom du client...">
+
+                    <input type="text" name="filter" class="input-search" placeholder="Rechercher par RIB ou Nom du client..." value="<?= htmlspecialchars($acc) ?>">
                     <button type="submit" class="btn-add" style="border: none; cursor: pointer;">
                         <i class="fas fa-search"></i> Filtrer
                     </button>
@@ -200,14 +191,14 @@ if($_SERVER['REQUEST_METHOD'] == 'GET'){
                         <th>RIB / Numéro</th>
                         <th>Client</th>
                         <th>Solde</th>
-                        <th> Status <th>
+                        <th>Status</th>
                         <th>Date Ouverture</th>
+                        <th>Actions</th>
                     </tr>
                 </thead>
                 <tbody>
                     <?php foreach($accounts as $account): ?>
                     <tr>
-                        
                         <td class="rib"><?=$account["account_number"]?></td>
                         <td><strong><?=$account["name"]?></strong></td>
                         <td class="balance"><?=$account["balance"]?> DH</td>
@@ -224,18 +215,16 @@ if($_SERVER['REQUEST_METHOD'] == 'GET'){
                         </td>
                         <td><?=$account["created_at"]?></td>
                         <td class="actions-btns">
-                            <!-- Bouton Voir historique -->
                             <a href="historique.php?account_id=<?= $account['id']?>&name=<?=$account["name"]?>" class="btn-action" title="Voir historique">
                                 <i class="fas fa-eye"></i>
                             </a>
 
-                            <!-- NOUVEAU : Bouton Statistiques parfaitement aligné (uniquement l'icône) -->
                             <a href="statistiques.php?id=<?= $account['id'] ?>" class="btn-action" style="color: #5eff00f1;" title="Statistiques">
                                 <i class="fas fa-chart-bar"></i>
                             </a>
 
-                            <!-- Bouton Bloquer (Correction : remplacement de la balise de fermeture </button> par </a>) -->
-                            <a href="block.php?account_id=<?=$account['id']?>" class="btn-action" style="color: #ef4444;" title="Bloquer">
+                             
+                            <a href="block.php?account_id=<?=$account['id']?>&search=<?= urlencode($acc) ?>" class="btn-action" style="color: #ef4444;" title="Bloquer">
                                 <i class="fas fa-ban"></i>
                             </a>
                         </td>
