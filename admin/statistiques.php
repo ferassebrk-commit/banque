@@ -1,3 +1,48 @@
+<?php 
+session_start();
+require "../configue.php";
+
+if(!isset($_SESSION['id'])){
+    header("Location:../login.php");
+    exit;
+}
+
+if($_SERVER['REQUEST_METHOD'] == 'GET'){
+    $id = $_GET['id']?? null;
+    $sql = ("SELECT * FROM users u
+                JOIN accounts a ON a.user_id = u.id
+                 WHERE u.id = :id");
+    
+    $stmt = $conn->prepare($sql);
+    $stmt->execute([':id' => $id]);
+    $acc = $stmt->fetchAll();
+    if($acc){
+            $sql = ("SELECT * FROM accounts WHERE user_id = :id");
+            $stmt=$conn->prepare($sql);
+            $stmt->execute([':id' => $id]);
+            $acc_id = $stmt->fetch();
+
+            $sql = ("SELECT 
+            SUM(CASE WHEN sender_account = :account_id THEN amount ELSE 0 END) AS total_sorti,
+    
+            SUM(CASE WHEN receiver_account = :account_id THEN amount ELSE 0 END) AS total_entri
+                FROM transactions
+                WHERE sender_account = :account_id OR receiver_account = :account_id;");
+
+            $stmt = $conn->prepare($sql);
+            $stmt->execute([':account_id' => $acc_id['id']]);
+            $transactions = $stmt->fetch();
+
+        $total_sorti = $transactions['total_sorti'] ?? 0;
+        $total_entri = $transactions['total_entri'] ?? 0;
+    }
+
+}
+
+   
+?>
+
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -47,12 +92,12 @@
         .btn-back { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; color: var(--text-main); background: #e2e8f0; padding: 10px 16px; border-radius: 8px; font-weight: 600; transition: 0.2s; }
         .btn-back:hover { background: #cbd5e1; }
     </style>
-    <!-- Chargement unique de Chart.js dans le head -->
+     
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
 
-    <!-- Barre latérale -->
+    
     <div class="sidebar">
         <div class="logo"><i class="fas fa-university"></i> MyBank</div>
         <nav>
@@ -64,45 +109,43 @@
         </nav>
     </div>
 
-    <!-- Contenu Principal -->
+    
     <div class="main-content">
         <div class="header-flex">
             <h1>Statistiques d'Activité</h1>
             <a href="#" class="btn-back"><i class="fas fa-arrow-left"></i> Retour</a>
         </div>
 
-        <!-- Informations fixes du compte -->
+        <?php foreach($acc as $client):?>
         <div class="account-card">
-            <h2>Ahmed El Mansouri</h2>
+            <h2><?= $client['name']?></h2>
             <div class="account-details">
-                <p>N° Compte (RIB) : <strong>CB76 2305 9812 3456 7890 1234</strong></p>
-                <p>Solde Actuel : <strong>14,250.00 DH</strong></p>
+                <p>N° Compte (RIB) : <strong><?= $client['account_number']?></strong></p>
+                <p>Solde Actuel : <strong><?= $client['balance']?> DH</strong></p>
             </div>
         </div>
+        
 
-        <!-- Grille des boîtes statistiques -->
         <div class="stats-grid">
-            <!-- Section Dépôts -->
+   
             <div class="stat-box">
                 <div class="stat-icon icon-depot"><i class="fas fa-arrow-down"></i></div>
                 <div class="stat-info">
                     <h3>Total des Dépôts</h3>
-                    <p>+ 25,400.00 DH</p>
+                    <p>+ <?= $total_sorti ?> DH</p>
                     <span style="font-size: 12px; color: var(--text-muted);">8 opérations effectuées</span>
                 </div>
             </div>
-
-            <!-- Section Retraits -->
+ 
             <div class="stat-box">
                 <div class="stat-icon icon-retrait"><i class="fas fa-arrow-up"></i></div>
                 <div class="stat-info">
                     <h3>Total des Retraits</h3>
-                    <p>- 11,150.00 DH</p>
+                    <p>- <?= $total_entri ?> DH</p>
                     <span style="font-size: 12px; color: var(--text-muted);">5 opérations effectuées</span>
                 </div>
             </div>
-
-            <!-- Total Général d'Activité -->
+ 
             <div class="stat-box">
                 <div class="stat-icon icon-total"><i class="fas fa-calculator"></i></div>
                 <div class="stat-info">
@@ -112,8 +155,7 @@
                 </div>
             </div>
         </div>
-
-        <!-- Conteneur unique du graphique Bourse (Dépôts vs Retraits) -->
+        <?php endforeach ?>
         <div class="chart-container" style="background: var(--white); padding: 25px; border-radius: 12px; border: 1px solid var(--border-color); box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); margin-top: 25px;">
             <h3 style="font-size: 16px; color: var(--text-main); margin-bottom: 20px; display: flex; align-items: center; gap: 10px;">
                 <i class="fas fa-chart-line" style="color: var(--primary-color);"></i> Comparatif des Mouvements (Dépôts vs Retraits)
@@ -124,16 +166,16 @@
         </div>
     </div>
 
-    <!-- Script de configuration du graphique -->
+ 
     <script>
         const ctx = document.getElementById('doubleTradingChart').getContext('2d');
         
-        // Dégradé Vert pour les Dépôts
+ 
         const depositGradient = ctx.createLinearGradient(0, 0, 0, 300);
         depositGradient.addColorStop(0, 'rgba(34, 197, 94, 0.2)');
         depositGradient.addColorStop(1, 'rgba(34, 197, 94, 0.0)');
 
-        // Dégradé Rouge pour les Retraits
+ 
         const withdrawGradient = ctx.createLinearGradient(0, 0, 0, 300);
         withdrawGradient.addColorStop(0, 'rgba(239, 68, 68, 0.2)');
         withdrawGradient.addColorStop(1, 'rgba(239, 68, 68, 0.0)');
