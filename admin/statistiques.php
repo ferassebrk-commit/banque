@@ -22,52 +22,69 @@ if($_SERVER['REQUEST_METHOD'] == 'GET'){
             $stmt->execute([':id' => $id]);
             $acc_id = $stmt->fetch();
 
-            $sql = ("SELECT 
+            $sql = "SELECT 
 
-            SUM(CASE WHEN sender_account = :account_id THEN amount ELSE 0 END) AS total_sorti,
+SUM(
+    CASE 
+        WHEN type = 'deposit'
+        AND receiver_account = :account_id
+        THEN amount
 
-            SUM(CASE WHEN receiver_account = :account_id THEN amount ELSE 0 END) AS total_entri,
+        WHEN type = 'transfer'
+        AND receiver_account = :account_id
+        THEN amount
 
-            COUNT(CASE WHEN sender_account = :account_id THEN 1 END) AS nb_retrait,
+        ELSE 0
+    END
+) AS total_depot,
 
-            COUNT(CASE WHEN receiver_account = :account_id THEN 1 END) AS nb_depot
+SUM(
+    CASE 
+        WHEN type = 'withdraw'
+        AND sender_account = :account_id
+        THEN amount
 
-            FROM transactions
+        WHEN type = 'transfer'
+        AND sender_account = :account_id
+        THEN amount
 
-            WHERE sender_account = :account_id 
-            OR receiver_account = :account_id");
+        ELSE 0
+    END
+) AS total_retrait,
 
-            $stmt = $conn->prepare($sql);
-            $stmt->execute([':account_id' => $acc_id['id']]);
-            $transactions = $stmt->fetch();
+COUNT(
+    CASE 
+        WHEN (
+            type = 'deposit'
+            AND receiver_account = :account_id
+        )
 
-        $total_sorti = $transactions['total_sorti'] ?? 0;
-        $total_entri = $transactions['total_entri'] ?? 0;
-        $nb_retrait = $transactions['nb_retrait']?? null;
-        $nb_depot = $transactions['nb_depot']?? null;
-        $total_op = $nb_depot + $nb_retrait ;
+        OR (
+            type = 'transfer'
+            AND receiver_account = :account_id
+        )
 
+        THEN 1
+    END
+) AS nb_depot,
 
-        $sql = ("SELECT 
+COUNT(
+    CASE 
+        WHEN (
+            type = 'withdraw'
+            AND sender_account = :account_id
+        )
 
-        MONTHNAME(created_at) AS mois,
+        OR (
+            type = 'transfer'
+            AND sender_account = :account_id
+        )
 
-        SUM(CASE 
-        WHEN receiver_account = :account_id 
-        THEN amount ELSE 0 END) AS depot,
+        THEN 1
+    END
+) AS nb_retrait
 
-        SUM(CASE 
-        WHEN sender_account = :account_id 
-        THEN amount ELSE 0 END) AS retrait
-
-        FROM transactions
-
-        WHERE sender_account = :account_id 
-        OR receiver_account = :account_id
-
-        GROUP BY MONTH(created_at)
-
-        ORDER BY MONTH(created_at)");
+FROM transactions";
         $stmt = $conn->prepare($sql);
 
         $stmt->execute([
@@ -186,7 +203,7 @@ if($_SERVER['REQUEST_METHOD'] == 'GET'){
                 <div class="stat-icon icon-depot"><i class="fas fa-arrow-down"></i></div>
                 <div class="stat-info">
                     <h3>Total des Dépôts</h3>
-                    <p>+ <?= $total_sorti ?> DH</p>
+                    <p>+ <?= $total_entri ?> DH</p>
                     <span style="font-size: 12px; color: var(--text-muted);"><?= $nb_depot ?> opérations effectuées</span>
                 </div>
             </div>
@@ -195,7 +212,7 @@ if($_SERVER['REQUEST_METHOD'] == 'GET'){
                 <div class="stat-icon icon-retrait"><i class="fas fa-arrow-up"></i></div>
                 <div class="stat-info">
                     <h3>Total des Retraits</h3>
-                    <p>- <?= $total_entri ?> DH</p>
+                    <p>- <?= $total_sorti ?> DH</p>
                     <span style="font-size: 12px; color: var(--text-muted);"><?= $nb_retrait ?> opérations effectuées</span>
                 </div>
             </div>
@@ -241,7 +258,7 @@ if($_SERVER['REQUEST_METHOD'] == 'GET'){
                 datasets: [
                     {
                         label: 'Dépôts (Deposit)',
-                        data: json_encode($depots),
+                        data: <?= json_encode($depots) ?>,
                         borderColor: '#22c55e',
                         borderWidth: 3,
                         pointBackgroundColor: '#22c55e',
