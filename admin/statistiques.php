@@ -8,90 +8,170 @@ if(!isset($_SESSION['id'])){
 }
 
 if($_SERVER['REQUEST_METHOD'] == 'GET'){
-    $id = $_GET['id']?? null;
-    $sql = ("SELECT * FROM users u
-                JOIN accounts a ON a.user_id = u.id
-                 WHERE u.id = :id");
-    
+
+    $id = isset($_GET['id']) ? (int) $_GET['id'] : 0;
+
+    $sql = "SELECT * FROM users u
+            JOIN accounts a ON a.user_id = u.id
+            WHERE u.id = :id";
+
     $stmt = $conn->prepare($sql);
-    $stmt->execute([':id' => $id]);
-    $acc = $stmt->fetchAll();
-    if($acc){
-            $sql = ("SELECT * FROM accounts WHERE user_id = :id");
-            $stmt=$conn->prepare($sql);
-            $stmt->execute([':id' => $id]);
-            $acc_id = $stmt->fetch();
+    $stmt->execute([
+        ':id' => $id
+    ]);
 
-            $sql = "SELECT 
+    $acc = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-SUM(
-    CASE 
-        WHEN type = 'deposit'
-        AND receiver_account = :account_id
-        THEN amount
+    if(!empty($acc)){
 
-        WHEN type = 'transfer'
-        AND receiver_account = :account_id
-        THEN amount
+        $sql = "SELECT * FROM accounts 
+                WHERE user_id = :id";
 
-        ELSE 0
-    END
-) AS total_depot,
-
-SUM(
-    CASE 
-        WHEN type = 'withdraw'
-        AND sender_account = :account_id
-        THEN amount
-
-        WHEN type = 'transfer'
-        AND sender_account = :account_id
-        THEN amount
-
-        ELSE 0
-    END
-) AS total_retrait,
-
-COUNT(
-    CASE 
-        WHEN (
-            type = 'deposit'
-            AND receiver_account = :account_id
-        )
-
-        OR (
-            type = 'transfer'
-            AND receiver_account = :account_id
-        )
-
-        THEN 1
-    END
-) AS nb_depot,
-
-COUNT(
-    CASE 
-        WHEN (
-            type = 'withdraw'
-            AND sender_account = :account_id
-        )
-
-        OR (
-            type = 'transfer'
-            AND sender_account = :account_id
-        )
-
-        THEN 1
-    END
-) AS nb_retrait
-
-FROM transactions";
         $stmt = $conn->prepare($sql);
 
         $stmt->execute([
-        ':account_id' => $acc_id['id']
+            ':id' => $id
+        ]);
+
+        $acc_id = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        /* =========================
+           STATISTIQUES
+        ==========================*/
+
+        $sql = "SELECT 
+
+        SUM(
+            CASE 
+                WHEN type = 'deposit'
+                AND receiver_account = :account_id
+                THEN amount
+
+                WHEN type = 'transfer'
+                AND receiver_account = :account_id
+                THEN amount
+
+                ELSE 0
+            END
+        ) AS total_depot,
+
+        SUM(
+            CASE 
+                WHEN type = 'withdraw'
+                AND sender_account = :account_id
+                THEN amount
+
+                WHEN type = 'transfer'
+                AND sender_account = :account_id
+                THEN amount
+
+                ELSE 0
+            END
+        ) AS total_retrait,
+
+        COUNT(
+            CASE 
+                WHEN (
+                    type = 'deposit'
+                    AND receiver_account = :account_id
+                )
+
+                OR (
+                    type = 'transfer'
+                    AND receiver_account = :account_id
+                )
+
+                THEN 1
+            END
+        ) AS nb_depot,
+
+        COUNT(
+            CASE 
+                WHEN (
+                    type = 'withdraw'
+                    AND sender_account = :account_id
+                )
+
+                OR (
+                    type = 'transfer'
+                    AND sender_account = :account_id
+                )
+
+                THEN 1
+            END
+        ) AS nb_retrait
+
+        FROM transactions";
+
+        $stmt = $conn->prepare($sql);
+
+        $stmt->execute([
+            ':account_id' => $acc_id['id']
+        ]);
+
+        $transactions = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        $total_depot = $transactions['total_depot'] ?? 0;
+        $total_retrait = $transactions['total_retrait'] ?? 0;
+
+        $nb_depot = $transactions['nb_depot'] ?? 0;
+        $nb_retrait = $transactions['nb_retrait'] ?? 0;
+
+        $total_op = $nb_depot + $nb_retrait;
+
+        /* =========================
+           CHART DATA
+        ==========================*/
+
+        $sql = "SELECT 
+
+        MONTHNAME(created_at) AS mois,
+
+        SUM(
+            CASE 
+                WHEN type = 'deposit'
+                AND receiver_account = :account_id
+                THEN amount
+
+                WHEN type = 'transfer'
+                AND receiver_account = :account_id
+                THEN amount
+
+                ELSE 0
+            END
+        ) AS depot,
+
+        SUM(
+            CASE 
+                WHEN type = 'withdraw'
+                AND sender_account = :account_id
+                THEN amount
+
+                WHEN type = 'transfer'
+                AND sender_account = :account_id
+                THEN amount
+
+                ELSE 0
+            END
+        ) AS retrait
+
+        FROM transactions
+
+        WHERE sender_account = :account_id
+        OR receiver_account = :account_id
+
+        GROUP BY YEAR(created_at), MONTH(created_at)
+
+        ORDER BY YEAR(created_at), MONTH(created_at)";
+
+        $stmt = $conn->prepare($sql);
+
+        $stmt->execute([
+            ':account_id' => $acc_id['id']
         ]);
 
         $chartData = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
         $months = [];
         $depots = [];
         $retraits = [];
@@ -104,13 +184,8 @@ FROM transactions";
 
             $retraits[] = $row['retrait'];
         }
-        
-
     }
-
 }
-
-   
 ?>
 
 
@@ -203,7 +278,7 @@ FROM transactions";
                 <div class="stat-icon icon-depot"><i class="fas fa-arrow-down"></i></div>
                 <div class="stat-info">
                     <h3>Total des Dépôts</h3>
-                    <p>+ <?= $total_entri ?> DH</p>
+                    <p>+ <?= $total_depot ?> DH</p>
                     <span style="font-size: 12px; color: var(--text-muted);"><?= $nb_depot ?> opérations effectuées</span>
                 </div>
             </div>
@@ -212,7 +287,7 @@ FROM transactions";
                 <div class="stat-icon icon-retrait"><i class="fas fa-arrow-up"></i></div>
                 <div class="stat-info">
                     <h3>Total des Retraits</h3>
-                    <p>- <?= $total_sorti ?> DH</p>
+                    <p>- <?= $total_retrait ?> DH</p>
                     <span style="font-size: 12px; color: var(--text-muted);"><?= $nb_retrait ?> opérations effectuées</span>
                 </div>
             </div>
