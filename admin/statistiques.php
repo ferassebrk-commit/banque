@@ -23,11 +23,19 @@ if($_SERVER['REQUEST_METHOD'] == 'GET'){
             $acc_id = $stmt->fetch();
 
             $sql = ("SELECT 
+
             SUM(CASE WHEN sender_account = :account_id THEN amount ELSE 0 END) AS total_sorti,
-    
-            SUM(CASE WHEN receiver_account = :account_id THEN amount ELSE 0 END) AS total_entri
-                FROM transactions
-                WHERE sender_account = :account_id OR receiver_account = :account_id;");
+
+            SUM(CASE WHEN receiver_account = :account_id THEN amount ELSE 0 END) AS total_entri,
+
+            COUNT(CASE WHEN sender_account = :account_id THEN 1 END) AS nb_retrait,
+
+            COUNT(CASE WHEN receiver_account = :account_id THEN 1 END) AS nb_depot
+
+            FROM transactions
+
+            WHERE sender_account = :account_id 
+            OR receiver_account = :account_id");
 
             $stmt = $conn->prepare($sql);
             $stmt->execute([':account_id' => $acc_id['id']]);
@@ -35,6 +43,52 @@ if($_SERVER['REQUEST_METHOD'] == 'GET'){
 
         $total_sorti = $transactions['total_sorti'] ?? 0;
         $total_entri = $transactions['total_entri'] ?? 0;
+        $nb_retrait = $transactions['nb_retrait']?? null;
+        $nb_depot = $transactions['nb_depot']?? null;
+        $total_op = $nb_depot + $nb_retrait ;
+
+
+        $sql = ("SELECT 
+
+        MONTHNAME(created_at) AS mois,
+
+        SUM(CASE 
+        WHEN receiver_account = :account_id 
+        THEN amount ELSE 0 END) AS depot,
+
+        SUM(CASE 
+        WHEN sender_account = :account_id 
+        THEN amount ELSE 0 END) AS retrait
+
+        FROM transactions
+
+        WHERE sender_account = :account_id 
+        OR receiver_account = :account_id
+
+        GROUP BY MONTH(created_at)
+
+        ORDER BY MONTH(created_at)");
+        $stmt = $conn->prepare($sql);
+
+        $stmt->execute([
+        ':account_id' => $acc_id['id']
+        ]);
+
+        $chartData = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        $months = [];
+        $depots = [];
+        $retraits = [];
+
+        foreach($chartData as $row){
+
+            $months[] = $row['mois'];
+
+            $depots[] = $row['depot'];
+
+            $retraits[] = $row['retrait'];
+        }
+        
+
     }
 
 }
@@ -133,7 +187,7 @@ if($_SERVER['REQUEST_METHOD'] == 'GET'){
                 <div class="stat-info">
                     <h3>Total des Dépôts</h3>
                     <p>+ <?= $total_sorti ?> DH</p>
-                    <span style="font-size: 12px; color: var(--text-muted);">8 opérations effectuées</span>
+                    <span style="font-size: 12px; color: var(--text-muted);"><?= $nb_depot ?> opérations effectuées</span>
                 </div>
             </div>
  
@@ -142,7 +196,7 @@ if($_SERVER['REQUEST_METHOD'] == 'GET'){
                 <div class="stat-info">
                     <h3>Total des Retraits</h3>
                     <p>- <?= $total_entri ?> DH</p>
-                    <span style="font-size: 12px; color: var(--text-muted);">5 opérations effectuées</span>
+                    <span style="font-size: 12px; color: var(--text-muted);"><?= $nb_retrait ?> opérations effectuées</span>
                 </div>
             </div>
  
@@ -150,7 +204,7 @@ if($_SERVER['REQUEST_METHOD'] == 'GET'){
                 <div class="stat-icon icon-total"><i class="fas fa-calculator"></i></div>
                 <div class="stat-info">
                     <h3>Mouvements de fonds</h3>
-                    <p>13 Opérations</p>
+                    <p><?= $total_op ?> Opérations</p>
                     <span style="font-size: 12px; color: var(--text-muted);">Dépôts & Retraits cumulés</span>
                 </div>
             </div>
@@ -183,11 +237,11 @@ if($_SERVER['REQUEST_METHOD'] == 'GET'){
         const doubleChart = new Chart(ctx, {
             type: 'line',
             data: {
-                labels: ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Juin', 'Juil', 'Août'],
+                labels: <?= json_encode($months) ?>,
                 datasets: [
                     {
                         label: 'Dépôts (Deposit)',
-                        data: [12000, 19000, 15000, 25000, 22000, 30000, 28000, 35000],
+                        data: json_encode($depots),
                         borderColor: '#22c55e',
                         borderWidth: 3,
                         pointBackgroundColor: '#22c55e',
@@ -198,7 +252,7 @@ if($_SERVER['REQUEST_METHOD'] == 'GET'){
                     },
                     {
                         label: 'Retraits (Withdraw)',
-                        data: [8000, 12000, 9000, 18000, 14000, 21000, 15000, 23000],
+                        data: <?= json_encode($retraits) ?>,
                         borderColor: '#ef4444',
                         borderWidth: 3,
                         pointBackgroundColor: '#ef4444',
