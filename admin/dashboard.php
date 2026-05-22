@@ -103,21 +103,21 @@ while($row = $stmt->fetch(PDO::FETCH_ASSOC)){
             padding: 40px;
             width: calc(100% - 260px);
         }
- 
-.logout-box {
-    margin-top: auto;  
-    border-top: 1px solid rgba(255, 255, 255, 0.1);
-    padding-top: 20px;
-}
+        
+        .logout-box {
+            margin-top: auto;  
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            padding-top: 20px;
+        }
 
-.logout-link {
-    color: #ef4444 !important;  
-}
+        .logout-link {
+            color: #ef4444 !important;  
+        }
 
-.logout-link:hover {
-    background-color: rgba(239, 68, 68, 0.1) !important;
-    color: #f87171 !important;
-}
+        .logout-link:hover {
+            background-color: rgba(239, 68, 68, 0.1) !important;
+            color: #f87171 !important;
+        }
         header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 32px; }
         
         .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px; margin-bottom: 32px; }
@@ -128,6 +128,15 @@ while($row = $stmt->fetch(PDO::FETCH_ASSOC)){
 
         .content-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 24px; }
         
+        .dark{
+        --primary-color: #3b82f6;
+        --bg-color: #0f172a;
+        --sidebar-color: #020617;
+        --text-main: #f8fafc;
+        --text-muted: #94a3b8;
+        --white: #1e293b;
+        --border-color: #334155;
+        }
       
         @media (max-width: 1100px) {
             .content-grid { grid-template-columns: 1fr; }
@@ -144,9 +153,12 @@ while($row = $stmt->fetch(PDO::FETCH_ASSOC)){
         .chart-box { position: relative; height: 300px; width: 100%; }
     </style>
 </head>
-<body>
+<body id="body">
     <aside class="sidebar">
         <div class="logo"><i class="fas fa-university"></i> MyBank</div>
+        <button id="darkBtn" class="menu-link" style="border:none; width:100%; cursor:pointer;">
+            <i class="fas fa-moon"></i> Dark Mode
+        </button>
         <nav>
             <a href="dashboard.php" class="menu-link active"><i class="fas fa-home"></i> Dashboard</a>
             <a href="clients.php" class="menu-link"><i class="fas fa-users"></i> Clients</a>
@@ -248,5 +260,31 @@ while($row = $stmt->fetch(PDO::FETCH_ASSOC)){
 }
         });
     </script>
+    <!-- dark mode script -->
+<script>
+
+const darkBtn = document.getElementById('darkBtn');
+const body = document.getElementById('body');
+
+darkBtn.addEventListener('click', () => {
+
+    body.classList.toggle('dark');
+
+    if(body.classList.contains('dark')){
+
+        localStorage.setItem('theme', 'dark');
+
+    }else{
+
+        localStorage.setItem('theme', 'light');
+    }
+});
+
+if(localStorage.getItem('theme') === 'dark'){
+
+    body.classList.add('dark');
+}
+
+</script>
 </body>
 </html>
