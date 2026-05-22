@@ -247,11 +247,11 @@ if($_SERVER['REQUEST_METHOD'] == 'GET'){
     <div class="sidebar">
         <div class="logo"><i class="fas fa-university"></i> MyBank</div>
         <nav>
-            <a href="#" class="menu-link"><i class="fas fa-home"></i> Dashboard</a>
-            <a href="#" class="menu-link"><i class="fas fa-users"></i> Clients</a>
-            <a href="#" class="menu-link active"><i class="fas fa-wallet"></i> Comptes</a>
-            <a href="#" class="menu-link"><i class="fas fa-exchange-alt"></i> Transactions</a>
-            <a href="#" class="menu-link"><i class="fas fa-cog"></i> Paramètres</a>
+            <a href="dashboard.php" class="menu-link"><i class="fas fa-home"></i> Dashboard</a>
+            <a href="clients.php" class="menu-link"><i class="fas fa-users"></i> Clients</a>
+            <a href="comptes.php" class="menu-link active"><i class="fas fa-wallet"></i> Comptes</a>
+            <a href="transactions.php" class="menu-link"><i class="fas fa-exchange-alt"></i> Transactions</a>
+            <a href="parametre.php" class="menu-link"><i class="fas fa-cog"></i> Paramètres</a>
         </nav>
     </div>
 
@@ -259,7 +259,7 @@ if($_SERVER['REQUEST_METHOD'] == 'GET'){
     <div class="main-content">
         <div class="header-flex">
             <h1>Statistiques d'Activité</h1>
-            <a href="#" class="btn-back"><i class="fas fa-arrow-left"></i> Retour</a>
+            <a href="comptes.php" class="btn-back"><i class="fas fa-arrow-left"></i> Retour</a>
         </div>
 
         <?php foreach($acc as $client):?>
