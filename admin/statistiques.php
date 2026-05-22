@@ -35,9 +35,7 @@ if($_SERVER['REQUEST_METHOD'] == 'GET'){
 
         $acc_id = $stmt->fetch(PDO::FETCH_ASSOC);
 
-        /* =========================
-           STATISTIQUES
-        ==========================*/
+ 
 
         $sql = "SELECT 
 
@@ -119,9 +117,6 @@ if($_SERVER['REQUEST_METHOD'] == 'GET'){
 
         $total_op = $nb_depot + $nb_retrait;
 
-        /* =========================
-           CHART DATA
-        ==========================*/
 
         $sql = "SELECT 
 
