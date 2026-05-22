@@ -72,13 +72,25 @@ $transfer_total = ($stats_data['transfer'] ?? 0) + ($stats_data['withdraw'] ?? 0
             border-radius: 12px;
             box-shadow: 0 4px 10px rgba(0,0,0,0.05);
         }
+        .dark{
+            --primary-color: #3b82f6;
+            --bg-color: #0f172a;
+            --sidebar-color: #020617;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --white: #1e293b;
+            --border-color: #334155;
+        }
     </style>
 </head>
-<body>
+<body id="body">
     <div class="app-wrapper">
         <nav class="sidebar">
             <div class="brand-logo" style="color: white; text-align: left;">My<span>Bank</span></div>
             <ul class="nav-links">
+                <button id="darkBtn" class="menu-link" style="border:none; width:100%; cursor:pointer;">
+                    <i class="fas fa-moon"></i> Dark Mode
+                </button>
                 <li><a href="dashboard.php" class="active"><span>Dashboard</span></a></li>
                 <li><a href="deposit.php"><span>Deposit</span></a></li>
                 <li><a href="withdraw.php"><span>Withdraw</span></a></li>
@@ -162,5 +174,32 @@ $transfer_total = ($stats_data['transfer'] ?? 0) + ($stats_data['withdraw'] ?? 0
             }
         });
     </script>
+
+    <!-- dark mode scrpipt -->
+<script>
+
+const darkBtn = document.getElementById('darkBtn');
+const body = document.getElementById('body');
+
+darkBtn.addEventListener('click', () => {
+
+    body.classList.toggle('dark');
+
+    if(body.classList.contains('dark')){
+
+        localStorage.setItem('theme', 'dark');
+
+    }else{
+
+        localStorage.setItem('theme', 'light');
+    }
+});
+
+if(localStorage.getItem('theme') === 'dark'){
+
+    body.classList.add('dark');
+}
+
+</script>
 </body>
 </html>
