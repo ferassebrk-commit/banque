@@ -1,3 +1,46 @@
+<?php  
+session_start();
+require "../configue.php";
+
+if(!isset($_SESSION['id'])){
+    header("Location:../login.php");
+    exit;
+}
+
+$sql = ("SELECT * FROM admin WHERE  id = :id");
+$stmt = $conn->prepare($sql);
+$stmt->execute(['id' => $_SESSION['id']]);
+$admin = $stmt->fetch();
+
+if($admin){
+    if($_SERVER['REQUEST_METHOD'] == 'POST'){
+
+        $mess = "";
+        $ancien_mdp = $_POST['ancien_mdp'] ?? null;
+        $nouveau_mdp = $_POST['nouveau_mdp'] ?? null;
+        $passwordhash = password_hash($nouveau_mdp, PASSWORD_DEFAULT);
+
+        if(password_verify($ancien_mdp, $admin['password'])){
+            $sql = ("UPDATE admin SET password = :pass WHERE id = :id");
+            $stmt = $conn->prepare($sql);
+            $stmt->execute([
+                ':pass' => $passwordhash,
+                ':id' => $_SESSION['id']
+                ]);
+
+            $mess = "mot de passe changer avec succes";
+            $success = true;
+
+        }else{
+            $mess = "Ancien mot de passe est incorrect";
+            $success = false;
+        }
+    }
+}
+?>
+
+
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -22,7 +65,7 @@
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
         body { background-color: var(--bg-color); display: flex; }
 
-        /* --- Sidebar (Identique) --- */
+         
         .sidebar {
             width: 260px; height: 100vh; background-color: var(--sidebar-color);
             color: white; position: fixed; padding: 20px;
@@ -34,7 +77,7 @@
         }
         .menu-link:hover, .menu-link.active { background-color: var(--primary-color); color: white; }
 
-        /* --- Main Content --- */
+        
         .main-content { margin-left: 260px; width: calc(100% - 260px); padding: 40px; }
         
         .settings-container { max-width: 800px; }
@@ -66,7 +109,7 @@
 </head>
 <body>
 
-    <!-- Sidebar -->
+
     <div class="sidebar">
         <div class="logo"><i class="fas fa-university"></i> MyBank</div>
         <nav>
@@ -78,22 +121,29 @@
         </nav>
     </div>
 
-    <!-- Main Content -->
+     
     <div class="main-content">
         <div class="settings-container">
             <h1 style="margin-bottom: 30px;">Paramètres du système</h1>
 
-            <!-- Section 3: Admin Profile -->
+            <?php if(!empty($mess)): ?>
+                <p style="color: <?= $success ? 'green' : 'red' ?>;">
+                    <?= $mess ?>
+                </p>
+            <?php endif; ?>
+
             <div class="section-card">
                 <div class="section-title"><i class="fas fa-user-lock"></i> Mon Compte Admin</div>
                 <div class="form-group">
+                    <form action="" method="POST">
                     <label>Changer le mot de passe</label>
-                    <input type="password" class="form-control" placeholder="Ancien mot de passe">
+                    <input type="password" name="ancien_mdp" class="form-control" placeholder="Ancien mot de passe">
                 </div>
                 <div class="form-group">
-                    <input type="password" class="form-control" placeholder="Nouveau mot de passe">
+                    <input type="password" name="nouveau_mdp" class="form-control" placeholder="Nouveau mot de passe">
                 </div>
                 <button class="btn-save">Mettre à jour le profil</button>
+                    </form>
             </div>
         </div>
     </div>
