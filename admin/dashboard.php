@@ -7,13 +7,11 @@ if(!isset($_SESSION['id'])){
     exit;
 }
 
-
 $sql = "SELECT SUM(balance) AS solde_total_banque FROM accounts";
 $stmt = $conn->prepare($sql);
 $stmt->execute();
 $data_solde = $stmt->fetch();
 $total_banque = $data_solde['solde_total_banque'] ?? 0;
-
 
 $sql = "SELECT COUNT(*) AS total FROM users WHERE created_at >= DATE_SUB(CURDATE(), INTERVAL 30 DAY)";
 $stmt = $conn->prepare($sql);
@@ -21,14 +19,12 @@ $stmt->execute();
 $data_user = $stmt->fetch();
 $user_mois = $data_user['total'];
 
-
 $sql = "SELECT ROUND((COUNT(CASE WHEN balance > 0 THEN 1 END) * 100.0) / NULLIF(COUNT(*), 0), 2) AS taux_activite FROM accounts";
 $stmt = $conn->prepare($sql);
 $stmt->execute();
 $act = $stmt->fetch();
 $activite = $act['taux_activite'] ?? 0;
 
- 
 $sql = "SELECT t.*, u.name AS sender_name FROM transactions t
         JOIN accounts a ON t.sender_account = a.id
         JOIN users u ON a.user_id = u.id 
@@ -37,7 +33,6 @@ $sql = "SELECT t.*, u.name AS sender_name FROM transactions t
 $stmt = $conn->prepare($sql);
 $stmt->execute();
 $transactions = $stmt->fetchAll();
- 
 
 $sql = "SELECT type, COUNT(*) as total FROM transactions GROUP BY type";
 $stmt = $conn->prepare($sql);
@@ -78,15 +73,33 @@ while($row = $stmt->fetch(PDO::FETCH_ASSOC)){
             --border-color: #e2e8f0;
         }
 
+        body.dark {
+            --primary-color: #3b82f6;
+            --bg-color: #0f172a;
+            --sidebar-color: #020617;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --white: #1e293b;
+            --border-color: #334155;
+        }
+
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
         
-        body { background-color: var(--bg-color); display: flex; min-height: 100vh; }
+        body { 
+            background-color: var(--bg-color); 
+            color: var(--text-main);
+            display: flex; 
+            min-height: 100vh; 
+            transition: background-color 0.3s, color 0.3s;
+        }
 
-         
         .sidebar {
             width: 260px; height: 100vh; background-color: var(--sidebar-color);
             color: white; position: fixed; padding: 20px;
             left: 0; top: 0;
+            display: flex;
+            flex-direction: column;
+            transition: background-color 0.3s;
         }
         
         .logo { font-size: 24px; font-weight: 700; margin-bottom: 40px; color: #3b82f6; display: flex; align-items: center; gap: 10px; }
@@ -94,10 +107,15 @@ while($row = $stmt->fetch(PDO::FETCH_ASSOC)){
         .menu-link {
             display: flex; align-items: center; gap: 15px; color: #94a3b8;
             text-decoration: none; padding: 12px 15px; border-radius: 8px; transition: 0.3s; margin-bottom: 10px;
+            background: transparent;
+            border: none;
+            width: 100%;
+            cursor: pointer;
+            text-align: left;
+            font-size: 14px;
         }
         .menu-link:hover, .menu-link.active { background-color: var(--primary-color); color: white; }
 
-    
         .main-wrapper {
             margin-left: 260px; 
             padding: 40px;
@@ -118,35 +136,50 @@ while($row = $stmt->fetch(PDO::FETCH_ASSOC)){
             background-color: rgba(239, 68, 68, 0.1) !important;
             color: #f87171 !important;
         }
+
         header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 32px; }
+        header h1 { color: var(--text-main); }
         
+        .admin-badge {
+            background: var(--white); 
+            color: var(--text-main);
+            padding: 8px 16px; 
+            border-radius: 50px; 
+            border: 1px solid var(--border-color);
+            transition: background-color 0.3s, border-color 0.3s;
+        }
+
         .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px; margin-bottom: 32px; }
         
-        .stat-card { background: var(--white); padding: 24px; border-radius: 16px; border: 1px solid var(--border-color); box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+        .stat-card { 
+            background: var(--white); 
+            padding: 24px; 
+            border-radius: 16px; 
+            border: 1px solid var(--border-color); 
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            transition: background-color 0.3s, border-color 0.3s;
+        }
         .stat-card h3 { font-size: 14px; color: var(--text-muted); margin-bottom: 8px; }
         .stat-card .amount { font-size: 28px; color: #16a34a; font-weight: 700; }
 
         .content-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 24px; }
-        
-        .dark{
-        --primary-color: #3b82f6;
-        --bg-color: #0f172a;
-        --sidebar-color: #020617;
-        --text-main: #f8fafc;
-        --text-muted: #94a3b8;
-        --white: #1e293b;
-        --border-color: #334155;
-        }
       
         @media (max-width: 1100px) {
             .content-grid { grid-template-columns: 1fr; }
         }
 
-        .card-section { background: var(--white); padding: 24px; border-radius: 16px; border: 1px solid var(--border-color); }
+        .card-section { 
+            background: var(--white); 
+            padding: 24px; 
+            border-radius: 16px; 
+            border: 1px solid var(--border-color);
+            transition: background-color 0.3s, border-color 0.3s;
+        }
+        .card-section h2 { color: var(--text-main); margin-bottom: 15px; }
         
         table { width: 100%; border-collapse: collapse; }
         th { text-align: left; padding: 12px; font-size: 12px; color: var(--text-muted); border-bottom: 1px solid var(--border-color); }
-        td { padding: 16px 12px; border-bottom: 1px solid var(--border-color); font-size: 14px; }
+        td { padding: 16px 12px; border-bottom: 1px solid var(--border-color); font-size: 14px; color: var(--text-main); }
         
         .status { padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; background: #dcfce7; color: #15803d; }
         
@@ -154,12 +187,19 @@ while($row = $stmt->fetch(PDO::FETCH_ASSOC)){
     </style>
 </head>
 <body id="body">
+    <!-- Check and apply theme instantly before UI renders to avoid white flash -->
+    <script>
+        if(localStorage.getItem('theme') === 'dark'){
+            document.getElementById('body').classList.add('dark');
+        }
+    </script>
+
     <aside class="sidebar">
         <div class="logo"><i class="fas fa-university"></i> MyBank</div>
-        <button id="darkBtn" class="menu-link" style="border:none; width:100%; cursor:pointer;">
-            <i class="fas fa-moon"></i> Dark Mode
+        <button id="darkBtn" class="menu-link">
+            <i class="fas fa-moon" id="darkIcon"></i> <span id="darkText">Dark Mode</span>
         </button>
-        <nav>
+        <nav style="display: flex; flex-direction: column; height: 100%;">
             <a href="dashboard.php" class="menu-link active"><i class="fas fa-home"></i> Dashboard</a>
             <a href="clients.php" class="menu-link"><i class="fas fa-users"></i> Clients</a>
             <a href="comptes.php" class="menu-link"><i class="fas fa-wallet"></i> Comptes</a>
@@ -176,7 +216,7 @@ while($row = $stmt->fetch(PDO::FETCH_ASSOC)){
     <main class="main-wrapper">
         <header>
             <h1>Tableau de Bord</h1>
-            <div style="background: white; padding: 8px 16px; border-radius: 50px; border: 1px solid var(--border-color);">
+            <div class="admin-badge">
                 <strong><?= htmlspecialchars($_SESSION['username'] ?? 'Admin') ?></strong>
             </div>
         </header>
@@ -236,55 +276,64 @@ while($row = $stmt->fetch(PDO::FETCH_ASSOC)){
                 }]
             },
             options: {
-    responsive: true,
-    maintainAspectRatio: false,
-    plugins: {
-        legend: {
-            display: false 
-        }
-    },
-    scales: { 
-        y: { 
-            beginAtZero: true,
-            ticks: { stepSize: 1 },
-            grid: {
-                display: false 
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false 
+                    }
+                },
+                scales: { 
+                    y: { 
+                        beginAtZero: true,
+                        ticks: { stepSize: 1 },
+                        grid: {
+                            display: false 
+                        }
+                    },
+                    x: {
+                        grid: {
+                            display: false
+                        }
+                    }
+                }
             }
-        },
-        x: {
-            grid: {
-                display: false
-            }
-        }
-    }
-}
         });
     </script>
-    <!-- dark mode script -->
-<script>
 
-const darkBtn = document.getElementById('darkBtn');
-const body = document.getElementById('body');
+    <script>
+        const darkBtn = document.getElementById('darkBtn');
+        const body = document.getElementById('body');
+        const darkIcon = document.getElementById('darkIcon');
+        const darkText = document.getElementById('darkText');
 
-darkBtn.addEventListener('click', () => {
+        function updateButtonUI(isDark) {
+            if (isDark) {
+                darkIcon.className = "fas fa-sun";
+                darkText.textContent = "Light Mode";
+            } else {
+                darkIcon.className = "fas fa-moon";
+                darkText.textContent = "Dark Mode";
+            }
+        }
 
-    body.classList.toggle('dark');
+        darkBtn.addEventListener('click', () => {
+            body.classList.toggle('dark');
+            const isDark = body.classList.contains('dark');
+            
+            if (isDark) {
+                localStorage.setItem('theme', 'dark');
+            } else {
+                localStorage.setItem('theme', 'light');
+            }
+            updateButtonUI(isDark);
+        });
 
-    if(body.classList.contains('dark')){
-
-        localStorage.setItem('theme', 'dark');
-
-    }else{
-
-        localStorage.setItem('theme', 'light');
-    }
-});
-
-if(localStorage.getItem('theme') === 'dark'){
-
-    body.classList.add('dark');
-}
-
-</script>
+        // Sync initial state with current theme
+        if (localStorage.getItem('theme') === 'dark') {
+            body.classList.add('dark');
+            updateButtonUI(true);
+        }
+    </script>
 </body>
 </html>
