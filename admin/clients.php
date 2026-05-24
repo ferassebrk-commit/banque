@@ -41,6 +41,7 @@ $clients = $stmt->fetchAll(PDO::FETCH_ASSOC);
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="icon" href="../icon's/icon_Banque.png">
     <style>
+        /* Variables par défaut (Mode Clair) */
         :root {
             --primary-color: #2563eb;
             --bg-color: #f8fafc;
@@ -51,10 +52,22 @@ $clients = $stmt->fetchAll(PDO::FETCH_ASSOC);
             --border-color: #e2e8f0;
             --danger: #ef4444;
             --success: #22c55e;
+            --table-header-bg: #f1f5f9;
+        }
+
+        /* Variables pour le Mode Sombre */
+        body.dark {
+            --bg-color: #0f172a;
+            --sidebar-color: #020617;
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+            --white: #1e293b;
+            --border-color: #334155;
+            --table-header-bg: #1e293b;
         }
 
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
-        body { background-color: var(--bg-color); display: flex; }
+        body { background-color: var(--bg-color); color: var(--text-main); display: flex; transition: background-color 0.3s, color 0.3s; }
 
         .sidebar {
             width: 260px;
@@ -63,8 +76,35 @@ $clients = $stmt->fetchAll(PDO::FETCH_ASSOC);
             color: white;
             position: fixed;
             padding: 20px;
+            transition: background-color 0.3s;
         }
+        
+        /* Style du bouton Dark Mode */
+        .dark-btn-custom {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            color: #94a3b8;
+            background: transparent;
+            border: 1px solid #334155;
+            width: 100%;
+            text-align: left;
+            cursor: pointer;
+            padding: 12px 15px;
+            border-radius: 8px;
+            transition: 0.3s;
+            margin-bottom: 20px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        .dark-btn-custom:hover {
+            background-color: rgba(255, 255, 255, 0.05);
+            color: white;
+        }
+
         .logo { font-size: 24px; font-weight: 700; margin-bottom: 40px; color: #3b82f6; display: flex; align-items: center; gap: 10px; }
+        nav { list-style: none; }
+        
         .menu-link {
             display: flex; align-items: center; gap: 15px; color: #94a3b8;
             text-decoration: none; padding: 12px 15px; border-radius: 8px; transition: 0.3s; margin-bottom: 10px;
@@ -85,34 +125,49 @@ $clients = $stmt->fetchAll(PDO::FETCH_ASSOC);
         .table-container {
             background: var(--white); padding: 20px; border-radius: 12px;
             border: 1px solid var(--border-color); box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+            transition: background-color 0.3s, border-color 0.3s;
         }
 
         .search-bar {
             margin-bottom: 20px; width: 100%; max-width: 300px;
             padding: 10px; border: 1px solid var(--border-color); border-radius: 8px;
+            background: var(--white); color: var(--text-main);
         }
 
         table { width: 100%; border-collapse: collapse; }
-        table th { text-align: left; padding: 15px; background: #f1f5f9; color: var(--text-muted); font-size: 13px; text-transform: uppercase; }
-        table td { padding: 15px; border-bottom: 1px solid var(--border-color); font-size: 14px; }
+        table th { text-align: left; padding: 15px; background: var(--table-header-bg); color: var(--text-muted); font-size: 13px; text-transform: uppercase; }
+        table td { padding: 15px; border-bottom: 1px solid var(--border-color); font-size: 14px; color: var(--text-main); }
 
         .client-info { display: flex; align-items: center; gap: 10px; }
-        .avatar { width: 35px; height: 35px; background: #e2e8f0; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; color: var(--sidebar-color); font-size: 12px; }
+        .avatar { width: 35px; height: 35px; background: var(--border-color); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; color: var(--text-main); font-size: 12px; }
 
         .badge { padding: 4px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; }
         .badge-active { background: #dcfce7; color: #166534; }
         
+        body.dark .badge-active { background: #064e3b; color: #6ee7b7; } /* Badge adapté au mode sombre */
+
         .actions-btns { display: flex; gap: 10px; }
         .btn-icon { border: none; background: none; cursor: pointer; font-size: 16px; transition: 0.2s; }
         .btn-edit { color: var(--primary-color); }
         .btn-delete { color: var(--danger); }
     </style>
 </head>
-<body>
+<body id="body">
+    <!-- Script anti-flash amélioré -->
+    <script>
+        if(localStorage.getItem('theme') === 'dark'){
+            document.getElementById('body').classList.add('dark');
+        }
+    </script>
 
     <div class="sidebar">
         <div class="logo"><i class="fas fa-university"></i> MyBank</div>
         <nav>
+            <li>
+                <button id="darkBtn" class="dark-btn-custom">
+                    <i class="fas fa-moon" id="darkIcon"></i> <span id="darkText">Dark Mode</span>
+                </button>
+            </li>
             <a href="dashboard.php" class="menu-link"><i class="fas fa-home"></i> Dashboard</a>
             <a href="admin_clients.php" class="menu-link active"><i class="fas fa-users"></i> Clients</a>
             <a href="comptes.php" class="menu-link"><i class="fas fa-wallet"></i> Comptes</a>
@@ -137,7 +192,7 @@ $clients = $stmt->fetchAll(PDO::FETCH_ASSOC);
                     <i class="fas fa-search"></i> Filtrer
                 </button>
                 <?php if($search !== ''): ?>
-                    <a href="clients.php" class="btn-icon" style="align-self: center; color: var(--danger); text-decoration: none; font-size: 14px;">Effacer</a>
+                    <a href="admin_clients.php" class="btn-icon" style="align-self: center; color: var(--danger); text-decoration: none; font-size: 14px;">Effacer</a>
                 <?php endif; ?>
             </form>
 
@@ -145,7 +200,7 @@ $clients = $stmt->fetchAll(PDO::FETCH_ASSOC);
                 <thead>
                     <tr>
                         <th>Client</th>
-                        <th>Numero du compte</th>
+                        <th>Numéro du compte</th>
                         <th>Email</th>
                         <th>Solde</th>
                         <th>Actions</th>
@@ -154,7 +209,6 @@ $clients = $stmt->fetchAll(PDO::FETCH_ASSOC);
                 <tbody>
                     <?php if (count($clients) > 0): ?>
                         <?php foreach($clients as $client): 
-                            
                             $words = explode(" ", $client['name']);
                             $initials = strtoupper(substr($words[0], 0, 1) . (isset($words[1]) ? substr($words[1], 0, 1) : ''));
                         ?>
@@ -169,8 +223,8 @@ $clients = $stmt->fetchAll(PDO::FETCH_ASSOC);
                             <td><?= htmlspecialchars($client['email']) ?></td>
                             <td><span class="badge badge-active"><?= number_format($client['balance'], 2) ?> DH</span></td>
                             <td class="actions-btns">
-                                <a href="modifier_clients.php?id=<?=$client['id']?>"  class="btn-icon btn-edit" title="Modifier"><i class="fas fa-edit"></i></a>
-                                <a href="delete_client.php?id=<?=$client['id']?>" class="btn-icon btn-delete" title="Supprimer"> <i class="fas fa-trash"></i></a>
+                                <a href="modifier_clients.php?id=<?=$client['id']?>" class="btn-icon btn-edit" title="Modifier"><i class="fas fa-edit"></i></a>
+                                <a href="delete_client.php?id=<?=$client['id']?>" class="btn-icon btn-delete" title="Supprimer"><i class="fas fa-trash"></i></a>
                             </td>
                         </tr>
                         <?php endforeach; ?>
@@ -186,5 +240,38 @@ $clients = $stmt->fetchAll(PDO::FETCH_ASSOC);
         </div>
     </div>
 
+    <script>
+        const darkBtn = document.getElementById('darkBtn');
+        const body = document.getElementById('body');
+        const darkIcon = document.getElementById('darkIcon');
+        const darkText = document.getElementById('darkText');
+
+        function updateButtonUI(isDark) {
+            if (isDark) {
+                darkIcon.className = "fas fa-sun";
+                darkText.textContent = "Light Mode";
+            } else {
+                darkIcon.className = "fas fa-moon";
+                darkText.textContent = "Dark Mode";
+            }
+        }
+
+        darkBtn.addEventListener('click', () => {
+            body.classList.toggle('dark');
+            const isDark = body.classList.contains('dark');
+            
+            if (isDark) {
+                localStorage.setItem('theme', 'dark');
+            } else {
+                localStorage.setItem('theme', 'light');
+            }
+            updateButtonUI(isDark);
+        });
+
+        // Synchronisation directe au chargement du DOM
+        if (localStorage.getItem('theme') === 'dark') {
+            updateButtonUI(true);
+        }
+    </script>
 </body>
 </html>
