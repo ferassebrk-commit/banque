@@ -51,12 +51,11 @@ if($admin){
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>MyBank - Paramètres</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="icon" href="../icon's/icon_Banque.png">
         
     <style>
-        /* Variables par défaut (Mode Clair) */
         :root {
             --primary-color: #2563eb;
             --bg-color: #f8fafc;
@@ -69,8 +68,8 @@ if($admin){
             --card-title-border: #f1f5f9;
         }
 
-        /* Variables pour le Mode Sombre */
         body.dark {
+            --primary-color: #3b82f6;
             --bg-color: #0f172a;
             --sidebar-color: #020617;
             --text-main: #f8fafc;
@@ -82,31 +81,52 @@ if($admin){
         }
 
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
-        body { background-color: var(--bg-color); color: var(--text-main); display: flex; transition: background-color 0.3s, color 0.3s; }
+        
+        body { 
+            background-color: var(--bg-color); 
+            color: var(--text-main);
+            display: flex; 
+            min-height: 100vh; 
+            transition: background-color 0.3s, color 0.3s;
+        }
 
-        /* Transitions fluides pour le mode sombre */
         h1, p, span, input, label, .section-card, .menu-link { transition: color 0.3s, background-color 0.3s, border-color 0.3s; }
 
+        /* SIDEBAR UNIFORMISÉE */
         .sidebar {
             width: 260px; height: 100vh; background-color: var(--sidebar-color);
-            color: white; position: fixed; padding: 20px; transition: background-color 0.3s;
+            color: white; position: fixed; padding: 20px;
+            left: 0; top: 0;
+            display: flex;
+            flex-direction: column;
+            transition: background-color 0.3s;
         }
+        
         .logo { font-size: 24px; font-weight: 700; margin-bottom: 40px; color: #3b82f6; display: flex; align-items: center; gap: 10px; }
+        
         .menu-link {
             display: flex; align-items: center; gap: 15px; color: #94a3b8;
             text-decoration: none; padding: 12px 15px; border-radius: 8px; transition: 0.3s; margin-bottom: 10px;
+            background: transparent;
+            border: none;
+            width: 100%;
+            cursor: pointer;
+            text-align: left;
+            font-size: 14px;
         }
         .menu-link:hover, .menu-link.active { background-color: var(--primary-color); color: white; }
 
-        /* Bouton Thème personnalisé dans la Sidebar */
-        .theme-toggle-btn {
-            border: none; width: 100%; cursor: pointer; background: transparent; text-align: left; 
-            display: flex; align-items: center; gap: 15px; padding: 12px 15px; font-size: 14px;
-            color: #94a3b8; border-radius: 8px; transition: 0.3s; margin-bottom: 10px; font-weight: 600;
+        .logout-box {
+            margin-top: auto;  
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            padding-top: 20px;
         }
-        .theme-toggle-btn:hover { background-color: var(--primary-color); color: white; }
 
-        .main-content { margin-left: 260px; width: calc(100% - 260px); padding: 40px; }
+        .logout-link { color: #ef4444 !important; }
+        .logout-link:hover { background-color: rgba(239, 68, 68, 0.1) !important; color: #f87171 !important; }
+
+        /* CONTENU MAIN */
+        .main-wrapper { margin-left: 260px; padding: 40px; width: calc(100% - 260px); }
         
         .settings-container { max-width: 800px; }
         .section-card {
@@ -131,17 +151,7 @@ if($admin){
         }
         .btn-save:hover { opacity: 0.9; }
 
-        /* Styles des alertes système */
-        .alert {
-            padding: 15px 20px;
-            border-radius: 8px;
-            margin-bottom: 25px;
-            font-size: 14px;
-            font-weight: 600;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
+        .alert { padding: 15px 20px; border-radius: 8px; margin-bottom: 25px; font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 12px; }
         .alert-success { background-color: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
         .alert-danger { background-color: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
         body.dark .alert-success { background-color: #064e3b; color: #6ee7b7; border: 1px solid #047857; }
@@ -149,33 +159,35 @@ if($admin){
     </style>
 </head>
 <body id="body">
-    <!-- Éviter le flash blanc au chargement si le mode sombre est mémorisé -->
     <script>
         if(localStorage.getItem('theme') === 'dark'){
             document.getElementById('body').classList.add('dark');
         }
     </script>
 
-    <div class="sidebar">
+    <aside class="sidebar">
         <div class="logo"><i class="fas fa-university"></i> MyBank</div>
-        <nav>
-            <button id="themeToggle" class="theme-toggle-btn">
-                <i class="fas fa-moon" id="themeIcon"></i> <span id="themeText">Dark Mode</span>
-            </button>
+        <button id="darkBtn" class="menu-link">
+            <i class="fas fa-moon" id="darkIcon"></i> <span id="darkText">Dark Mode</span>
+        </button>
+        <nav style="display: flex; flex-direction: column; height: 100%;">
             <a href="dashboard.php" class="menu-link"><i class="fas fa-home"></i> Dashboard</a>
             <a href="clients.php" class="menu-link"><i class="fas fa-users"></i> Clients</a>
             <a href="comptes.php" class="menu-link"><i class="fas fa-wallet"></i> Comptes</a>
             <a href="transactions.php" class="menu-link"><i class="fas fa-exchange-alt"></i> Transactions</a>
             <a href="parametre.php" class="menu-link active"><i class="fas fa-cog"></i> Paramètres</a>
+            <div class="logout-box">
+                <a href="../login.php" class="menu-link logout-link">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </a>
+            </div>
         </nav>
-    </div>
+    </aside>
 
-     
-    <div class="main-content">
+    <main class="main-wrapper">
         <div class="settings-container">
             <h1 style="margin-bottom: 30px;">Paramètres du système</h1>
 
-            <!-- Section Alertes Professionnelles -->
             <?php if(!empty($mess)): ?>
                 <div class="alert <?= $success ? 'alert-success' : 'alert-danger' ?>">
                     <i class="fas <?= $success ? 'fa-check-circle' : 'fa-exclamation-circle' ?>"></i>
@@ -201,40 +213,38 @@ if($admin){
                 </form>
             </div>
         </div>
-    </div>
+    </main>
 
-    <!-- Script de logique JS globale pour le Dark Mode -->
     <script>
-        const themeToggle = document.getElementById('themeToggle');
+        const darkBtn = document.getElementById('darkBtn');
         const body = document.getElementById('body');
-        const themeIcon = document.getElementById('themeIcon');
-        const themeText = document.getElementById('themeText');
+        const darkIcon = document.getElementById('darkIcon');
+        const darkText = document.getElementById('darkText');
 
-        function updateInterfaceTheme(isDark) {
+        function updateButtonUI(isDark) {
             if (isDark) {
-                themeIcon.className = "fas fa-sun";
-                themeText.textContent = "Light Mode";
+                darkIcon.className = "fas fa-sun";
+                darkText.textContent = "Light Mode";
             } else {
-                themeIcon.className = "fas fa-moon";
-                themeText.textContent = "Dark Mode";
+                darkIcon.className = "fas fa-moon";
+                darkText.textContent = "Dark Mode";
             }
         }
 
-        themeToggle.addEventListener('click', () => {
+        darkBtn.addEventListener('click', () => {
             body.classList.toggle('dark');
-            const isDarkActive = body.classList.contains('dark');
+            const isDark = body.classList.contains('dark');
             
-            if (isDarkActive) {
+            if (isDark) {
                 localStorage.setItem('theme', 'dark');
             } else {
                 localStorage.setItem('theme', 'light');
             }
-            updateInterfaceTheme(isDarkActive);
+            updateButtonUI(isDark);
         });
 
-        // Applique l'état des icônes au chargement initial de la page
         if (localStorage.getItem('theme') === 'dark') {
-            updateInterfaceTheme(true);
+            updateButtonUI(true);
         }
     </script>
 </body>
