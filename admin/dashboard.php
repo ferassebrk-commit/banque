@@ -93,6 +93,7 @@ while($row = $stmt->fetch(PDO::FETCH_ASSOC)){
             transition: background-color 0.3s, color 0.3s;
         }
 
+        /* SIDEBAR UNIFORMISÉE */
         .sidebar {
             width: 260px; height: 100vh; background-color: var(--sidebar-color);
             color: white; position: fixed; padding: 20px;
@@ -116,11 +117,7 @@ while($row = $stmt->fetch(PDO::FETCH_ASSOC)){
         }
         .menu-link:hover, .menu-link.active { background-color: var(--primary-color); color: white; }
 
-        .main-wrapper {
-            margin-left: 260px; 
-            padding: 40px;
-            width: calc(100% - 260px);
-        }
+        .main-wrapper { margin-left: 260px; padding: 40px; width: calc(100% - 260px); }
         
         .logout-box {
             margin-top: auto;  
@@ -128,35 +125,23 @@ while($row = $stmt->fetch(PDO::FETCH_ASSOC)){
             padding-top: 20px;
         }
 
-        .logout-link {
-            color: #ef4444 !important;  
-        }
-
-        .logout-link:hover {
-            background-color: rgba(239, 68, 68, 0.1) !important;
-            color: #f87171 !important;
-        }
+        .logout-link { color: #ef4444 !important; }
+        .logout-link:hover { background-color: rgba(239, 68, 68, 0.1) !important; color: #f87171 !important; }
 
         header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 32px; }
         header h1 { color: var(--text-main); }
         
         .admin-badge {
-            background: var(--white); 
-            color: var(--text-main);
-            padding: 8px 16px; 
-            border-radius: 50px; 
-            border: 1px solid var(--border-color);
+            background: var(--white); color: var(--text-main);
+            padding: 8px 16px; border-radius: 50px; border: 1px solid var(--border-color);
             transition: background-color 0.3s, border-color 0.3s;
         }
 
         .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px; margin-bottom: 32px; }
         
         .stat-card { 
-            background: var(--white); 
-            padding: 24px; 
-            border-radius: 16px; 
-            border: 1px solid var(--border-color); 
-            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            background: var(--white); padding: 24px; border-radius: 16px; 
+            border: 1px solid var(--border-color); box-shadow: 0 1px 3px rgba(0,0,0,0.05);
             transition: background-color 0.3s, border-color 0.3s;
         }
         .stat-card h3 { font-size: 14px; color: var(--text-muted); margin-bottom: 8px; }
@@ -164,15 +149,10 @@ while($row = $stmt->fetch(PDO::FETCH_ASSOC)){
 
         .content-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 24px; }
       
-        @media (max-width: 1100px) {
-            .content-grid { grid-template-columns: 1fr; }
-        }
+        @media (max-width: 1100px) { .content-grid { grid-template-columns: 1fr; } }
 
         .card-section { 
-            background: var(--white); 
-            padding: 24px; 
-            border-radius: 16px; 
-            border: 1px solid var(--border-color);
+            background: var(--white); padding: 24px; border-radius: 16px; border: 1px solid var(--border-color);
             transition: background-color 0.3s, border-color 0.3s;
         }
         .card-section h2 { color: var(--text-main); margin-bottom: 15px; }
@@ -187,7 +167,6 @@ while($row = $stmt->fetch(PDO::FETCH_ASSOC)){
     </style>
 </head>
 <body id="body">
-    <!-- Check and apply theme instantly before UI renders to avoid white flash -->
     <script>
         if(localStorage.getItem('theme') === 'dark'){
             document.getElementById('body').classList.add('dark');
@@ -204,7 +183,7 @@ while($row = $stmt->fetch(PDO::FETCH_ASSOC)){
             <a href="clients.php" class="menu-link"><i class="fas fa-users"></i> Clients</a>
             <a href="comptes.php" class="menu-link"><i class="fas fa-wallet"></i> Comptes</a>
             <a href="transactions.php" class="menu-link"><i class="fas fa-exchange-alt"></i> Transactions</a>
-            <a href="parametre.php" class="menu-link "><i class="fas fa-cog"></i> Paramètres</a>
+            <a href="parametre.php" class="menu-link"><i class="fas fa-cog"></i> Paramètres</a>
             <div class="logout-box">
                 <a href="../login.php" class="menu-link logout-link">
                     <i class="fas fa-sign-out-alt"></i> Logout
@@ -278,24 +257,14 @@ while($row = $stmt->fetch(PDO::FETCH_ASSOC)){
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
-                plugins: {
-                    legend: {
-                        display: false 
-                    }
-                },
+                plugins: { legend: { display: false } },
                 scales: { 
                     y: { 
                         beginAtZero: true,
                         ticks: { stepSize: 1 },
-                        grid: {
-                            display: false 
-                        }
+                        grid: { display: false }
                     },
-                    x: {
-                        grid: {
-                            display: false
-                        }
-                    }
+                    x: { grid: { display: false } }
                 }
             }
         });
@@ -329,7 +298,6 @@ while($row = $stmt->fetch(PDO::FETCH_ASSOC)){
             updateButtonUI(isDark);
         });
 
-        // Sync initial state with current theme
         if (localStorage.getItem('theme') === 'dark') {
             body.classList.add('dark');
             updateButtonUI(true);
