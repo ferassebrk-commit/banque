@@ -1,7 +1,6 @@
 <?php
 session_start();
 
- 
 require "../configue.php"; 
 
 if(!isset($_SESSION['id'])){
@@ -16,7 +15,7 @@ $account_id = 0;
 
 if (isset($_GET['account_id']) && intval($_GET['account_id']) > 0) {
     $user_id = intval($_GET['account_id']);  
-    $name = $_GET['name'];
+    $name = isset($_GET['name']) ? $_GET['name'] : 'Client';
      
     $stmt_acc = $conn->prepare("SELECT id FROM accounts WHERE user_id = :user_id LIMIT 1");
     $stmt_acc->execute(['user_id' => $user_id]);
@@ -25,7 +24,6 @@ if (isset($_GET['account_id']) && intval($_GET['account_id']) > 0) {
     if ($account) {
         $account_id = $account['id'];  
 
-        
         $sql = "SELECT 
                     tr.*,
                     sender_user.name AS sender_name,
@@ -42,11 +40,11 @@ if (isset($_GET['account_id']) && intval($_GET['account_id']) > 0) {
         $stmt->execute(['acc_id' => $account_id]); 
         $transferts = $stmt->fetchAll(PDO::FETCH_ASSOC);
         
-        
         foreach($transferts as $t) {
+            // Correction : 'withdraw' au lieu de 'withdrawal' pour correspondre à votre BDD
             if ($t['type'] == 'deposit') {
                 $total_entree += $t['amount'];
-            } elseif ($t['type'] == 'withdrawal') {
+            } elseif ($t['type'] == 'withdraw') {
                 $total_sortie += $t['amount'];
             } elseif ($t['type'] == 'transfer') {
                 if ($t['sender_account'] == $account_id) {
@@ -68,35 +66,90 @@ if (isset($_GET['account_id']) && intval($_GET['account_id']) > 0) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Historique du Compte</title>
- 
+    <title>MyBank - Historique du Compte</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="icon" href="../icon's/icon_Banque.png">
     
     <style>
+        :root {
+            --primary-color: #2563eb;
+            --bg-color: #f8fafc;
+            --sidebar-color: #1e293b;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --white: #ffffff;
+            --border-color: #e2e8f0;
+            --success: #22c55e;
+            --danger: #ef4444;
+        }
+
+        /* Mode Sombre - Alignée avec vos pages clients/comptes */
+        body.dark {
+            --bg-color: #0f172a;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --white: #1e293b;
+            --border-color: #334155;
+            --sidebar-color: #0f172a;
+        }
+
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-family: 'Inter', sans-serif;
         }
         body {
-            background-color: #f1f5f9;
-            color: #334155;
-            padding: 20px;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            transition: background 0.3s, color 0.3s;
         }
-        .container {
-            max-width: 1100px;
-            margin: 0 auto;
+
+        /* Styles Barre de navigation latérale */
+        .sidebar { 
+            width: 260px; 
+            height: 100vh; 
+            background-color: var(--sidebar-color); 
+            color: white; 
+            position: fixed; 
+            padding: 20px; 
+            border-right: 1px solid var(--border-color); 
+            display: flex; 
+            flex-direction: column; 
+            justify-content: space-between; 
         }
-        h2 {
-            margin-bottom: 20px;
-            color: #0f172a;
+        .logo { font-size: 24px; font-weight: 700; margin-bottom: 40px; color: #3b82f6; display: flex; align-items: center; gap: 10px; }
+        .menu-link { display: flex; align-items: center; gap: 15px; color: #94a3b8; text-decoration: none; padding: 12px 15px; border-radius: 8px; transition: 0.3s; margin-bottom: 10px; }
+        .menu-link:hover, .menu-link.active { background-color: var(--primary-color); color: white; }
+        
+        .dark-mode-btn { background: none; border: none; color: #94a3b8; padding: 12px 15px; text-align: left; font-size: 16px; cursor: pointer; display: flex; align-items: center; gap: 15px; border-radius: 8px; transition: 0.3s; width: 100%; margin-top: auto; }
+        .dark-mode-btn:hover { background-color: #334155; color: white; }
+
+        /* Contenu principal décalé à cause de la sidebar */
+        .main-content {
+            margin-left: 260px;
+            width: calc(100% - 260px);
+            padding: 30px;
         }
+        .header-flex {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+        .header-flex h1 {
+            font-size: 26px;
+            color: var(--text-main);
+        }
+
+        /* Section Table & Badges */
         .table-section {
-            background: #ffffff;
+            background: var(--white);
             border-radius: 12px;
-            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+            border: 1px solid var(--border-color);
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
             overflow: hidden;
         }
         table {
@@ -106,108 +159,160 @@ if (isset($_GET['account_id']) && intval($_GET['account_id']) > 0) {
         }
         th, td {
             padding: 14px 20px;
-            border-bottom: 1px solid #e2e8f0;
+            border-bottom: 1px solid var(--border-color);
+            color: var(--text-main);
         }
         th {
             background-color: #1e3a8a;
             color: #ffffff;
             font-weight: 600;
         }
-        tr:hover {
-            background-color: #f8fafc;
+        body.dark th {
+            background-color: #1e293b;
+            border-bottom: 2px solid #334155;
         }
+        tr:hover {
+            background-color: rgba(0, 0, 0, 0.02);
+        }
+        body.dark tr:hover {
+            background-color: rgba(255, 255, 255, 0.02);
+        }
+
         .badge {
             padding: 6px 12px;
             border-radius: 50px;
             font-size: 0.85rem;
             font-weight: 600;
-            display: inline-block;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
         }
-        .badge-in {
-            background-color: #dcfce7;
-            color: #15803d;
-        }
-        .badge-out {
-            background-color: #fee2e2;
-            color: #b91c1c;
-        }
-        .badge-virement {
-            background-color: #fef3c7;
-            color: #d97706;           
-        }
-        .amount {
-            font-weight: 600;
-        }
-        .amt-pos { color: #16a34a; }     
-        .amt-neg { color: #dc2626; }     
-        .amt-warn { color: #d97706; }   
-    </style>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-</head>
-<body>
+        .badge-in { background-color: #dcfce7; color: #15803d; }
+        .badge-out { background-color: #fee2e2; color: #b91c1c; }
+        .badge-virement { background-color: #fef3c7; color: #d97706; }
+        
+        .amount { font-weight: 600; }
+        .amt-pos { color: var(--success); }     
+        .amt-neg { color: var(--danger); }     
 
-<div class="container">
-    <h2>Historique du Compte de : <span style="color: #ef4444; font-weight: 700;"><?= htmlspecialchars($name) ?></span></h2>
- 
-    <div class="table-section">
-        <table>
-            <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>Date</th>
-                    <th>Expéditeur (Sender)</th>
-                    <th>Destinataire (Receiver)</th>
-                    <th>Type</th>
-                    <th>Montant</th>
-                </tr>
-            </thead>
-            <tbody>
-                <?php foreach($transferts as $transfert): 
-                    
-                    $is_incoming = true;
-                    if ($transfert['type'] == 'withdrawal' || ($transfert['type'] == 'transfer' && $transfert['sender_account'] == $account_id)) {
-                        $is_incoming = false;
-                    }
-                ?>
-                <tr>
-                    <td>#<?= htmlspecialchars($transfert['id']) ?></td>
-                    <td><?= htmlspecialchars($transfert['created_at']) ?></td>
-                    <td><?= htmlspecialchars($transfert['sender_name']) ?></td>
-                    <td><?= htmlspecialchars($transfert['receiver_name']) ?></td>
-                    <td>
-                        <?php if($transfert['type'] == "deposit"){ ?>
-                            <span class="badge badge-in"><i class="fas fa-arrow-down"></i> Dépôt</span>
-                        <?php } elseif($transfert['type'] == "withdraw"){ ?>
-                            <span class="badge badge-out"><i class="fas fa-arrow-up"></i> Retrait</span>
-                        <?php } else { ?>
-                            <span class="badge badge-virement">
-                                <i class="fas fa-exchange-alt"></i> Virement <?= $is_incoming ? '(Reçu)' : '(Envoyé)' ?>
-                            </span>
-                        <?php } ?>
-                    </td>
-                    <td class="amount <?php 
-                        if ($transfert['type'] == 'transfer') {
-                            echo 'amt-warn'; 
-                        } else {
-                            echo $is_incoming ? 'amt-pos' : 'amt-neg'; 
-                        }
-                    ?>">
-                        <?php 
-                        if ($transfert['type'] == 'deposit') {
-                            echo '+ ';
-                        } elseif ($transfert['type'] == 'withdrawal') {
-                            echo '- ';
-                        } else {
-                                    
-                            echo $is_incoming ? '+ ' : '- ';
-                        }
-                        ?>
-                        <?= number_format($transfert['amount'], 2) ?> DH
-                    </td>
-                <?php endforeach; ?>
-            </tbody>
-        </table>
+        .btn-back { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; color: var(--text-main); background: var(--white); border: 1px solid var(--border-color); padding: 10px 16px; border-radius: 8px; font-weight: 600; transition: 0.2s; box-shadow: 0 2px 4px rgba(0,0,0,0.02); }
+        .btn-back:hover { background: #cbd5e1; color: #1e293b; }
+    </style>
+</head>
+<body id="body">
+
+    <div class="sidebar">
+        <div>
+            <div class="logo"><i class="fas fa-university"></i> MyBank</div>
+            <nav>
+                <a href="dashboard.php" class="menu-link"><i class="fas fa-home"></i> Dashboard</a>
+                <a href="clients.php" class="menu-link"><i class="fas fa-users"></i> Clients</a>
+                <a href="comptes.php" class="menu-link active"><i class="fas fa-wallet"></i> Comptes</a>
+                <a href="transactions.php" class="menu-link"><i class="fas fa-exchange-alt"></i> Transactions</a>
+                <a href="parametre.php" class="menu-link"><i class="fas fa-cog"></i> Paramètres</a>
+            </nav>
+        </div>
+        
+        <button class="dark-mode-btn" id="darkBtn">
+            <i class="fas fa-moon" id="darkIcon"></i> <span id="darkText">Dark Mode</span>
+        </button>
     </div>
-</div>
+
+    <div class="main-content">
+        <div class="header-flex">
+            <h1>Historique du Compte de : <span style="color: #3b82f6; font-weight: 700;"><?= htmlspecialchars($name) ?></span></h1>
+            <a href="comptes.php" class="btn-back"><i class="fas fa-arrow-left"></i> Retour</a>
+        </div>
+     
+        <div class="table-section">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Date</th>
+                        <th>Expéditeur (Sender)</th>
+                        <th>Destinataire (Receiver)</th>
+                        <th>Type</th>
+                        <th>Montant</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php if(!empty($transferts)): ?>
+                        <?php foreach($transferts as $transfert): 
+                            $is_incoming = true;
+                            if ($transfert['type'] == 'withdraw' || ($transfert['type'] == 'transfer' && $transfert['sender_account'] == $account_id)) {
+                                $is_incoming = false;
+                            }
+                        ?>
+                        <tr>
+                            <td>#<?= htmlspecialchars($transfert['id']) ?></td>
+                            <td><?= htmlspecialchars($transfert['created_at']) ?></td>
+                            <td><?= htmlspecialchars($transfert['sender_name'] ?? 'N/A') ?></td>
+                            <td><?= htmlspecialchars($transfert['receiver_name'] ?? 'N/A') ?></td>
+                            <td>
+                                <?php if($transfert['type'] == "deposit"){ ?>
+                                    <span class="badge badge-in"><i class="fas fa-arrow-down"></i> Dépôt</span>
+                                <?php } elseif($transfert['type'] == "withdraw"){ ?>
+                                    <span class="badge badge-out"><i class="fas fa-arrow-up"></i> Retrait</span>
+                                <?php } else { ?>
+                                    <span class="badge badge-virement">
+                                        <i class="fas fa-exchange-alt"></i> Virement <?= $is_incoming ? '(Reçu)' : '(Envoyé)' ?>
+                                    </span>
+                                <?php } ?>
+                            </td>
+                            <td class="amount <?= $is_incoming ? 'amt-pos' : 'amt-neg' ?>">
+                                <?= $is_incoming ? '+ ' : '- ' ?>
+                                <?= number_format($transfert['amount'], 2, ',', ' ') ?> DH
+                            </td>
+                        </tr>
+                        <?php endforeach; ?>
+                    <?php else: ?>
+                        <tr>
+                            <td colspan="6" style="text-align: center; padding: 30px; color: var(--text-muted);">
+                                <i class="fas fa-folder-open" style="font-size: 24px; margin-bottom: 10px; display: block;"></i>
+                                Aucune transaction trouvée pour ce compte.
+                            </td>
+                        </tr>
+                    <?php endif; ?>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        const darkBtn = document.getElementById('darkBtn');
+        const body = document.getElementById('body');
+        const darkIcon = document.getElementById('darkIcon');
+        const darkText = document.getElementById('darkText');
+
+        function updateButtonUI(isDark) {
+            if (isDark) {
+                body.classList.add('dark');
+                darkIcon.className = "fas fa-sun";
+                darkText.textContent = "Light Mode";
+            } else {
+                body.classList.remove('dark');
+                darkIcon.className = "fas fa-moon";
+                darkText.textContent = "Dark Mode";
+            }
+        }
+
+        darkBtn.addEventListener('click', () => {
+            body.classList.toggle('dark');
+            const isDark = body.classList.contains('dark');
+            
+            if (isDark) {
+                localStorage.setItem('theme', 'dark');
+            } else {
+                localStorage.setItem('theme', 'light');
+            }
+            updateButtonUI(isDark);
+        });
+
+        // Appliquer directement l'état sauvegardé au chargement initial de la page
+        if (localStorage.getItem('theme') === 'dark') {
+            updateButtonUI(true);
+        }
+    </script>
 </body>
 </html>
