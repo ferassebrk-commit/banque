@@ -37,11 +37,10 @@ $clients = $stmt->fetchAll(PDO::FETCH_ASSOC);
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>MyBank - Gestion Clients</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="icon" href="../icon's/icon_Banque.png">
     <style>
-        /* Variables par défaut (Mode Clair) */
         :root {
             --primary-color: #2563eb;
             --bg-color: #f8fafc;
@@ -55,11 +54,11 @@ $clients = $stmt->fetchAll(PDO::FETCH_ASSOC);
             --table-header-bg: #f1f5f9;
         }
 
-        /* Variables pour le Mode Sombre */
         body.dark {
+            --primary-color: #3b82f6;
             --bg-color: #0f172a;
             --sidebar-color: #020617;
-            --text-main: #f1f5f9;
+            --text-main: #f8fafc;
             --text-muted: #94a3b8;
             --white: #1e293b;
             --border-color: #334155;
@@ -67,51 +66,50 @@ $clients = $stmt->fetchAll(PDO::FETCH_ASSOC);
         }
 
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
-        body { background-color: var(--bg-color); color: var(--text-main); display: flex; transition: background-color 0.3s, color 0.3s; }
+        
+        body { 
+            background-color: var(--bg-color); 
+            color: var(--text-main);
+            display: flex; 
+            min-height: 100vh; 
+            transition: background-color 0.3s, color 0.3s;
+        }
 
+        /* SIDEBAR UNIFORMISÉE */
         .sidebar {
-            width: 260px;
-            height: 100vh;
-            background-color: var(--sidebar-color);
-            color: white;
-            position: fixed;
-            padding: 20px;
+            width: 260px; height: 100vh; background-color: var(--sidebar-color);
+            color: white; position: fixed; padding: 20px;
+            left: 0; top: 0;
+            display: flex;
+            flex-direction: column;
             transition: background-color 0.3s;
         }
         
-        /* Style du bouton Dark Mode */
-        .dark-btn-custom {
-            display: flex;
-            align-items: center;
-            gap: 15px;
-            color: #94a3b8;
-            background: transparent;
-            border: 1px solid #334155;
-            width: 100%;
-            text-align: left;
-            cursor: pointer;
-            padding: 12px 15px;
-            border-radius: 8px;
-            transition: 0.3s;
-            margin-bottom: 20px;
-            font-size: 14px;
-            font-weight: 600;
-        }
-        .dark-btn-custom:hover {
-            background-color: rgba(255, 255, 255, 0.05);
-            color: white;
-        }
-
         .logo { font-size: 24px; font-weight: 700; margin-bottom: 40px; color: #3b82f6; display: flex; align-items: center; gap: 10px; }
-        nav { list-style: none; }
         
         .menu-link {
             display: flex; align-items: center; gap: 15px; color: #94a3b8;
             text-decoration: none; padding: 12px 15px; border-radius: 8px; transition: 0.3s; margin-bottom: 10px;
+            background: transparent;
+            border: none;
+            width: 100%;
+            cursor: pointer;
+            text-align: left;
+            font-size: 14px;
         }
         .menu-link:hover, .menu-link.active { background-color: var(--primary-color); color: white; }
- 
-        .main-content { margin-left: 260px; width: calc(100% - 260px); padding: 30px; }
+
+        .logout-box {
+            margin-top: auto;  
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            padding-top: 20px;
+        }
+
+        .logout-link { color: #ef4444 !important; }
+        .logout-link:hover { background-color: rgba(239, 68, 68, 0.1) !important; color: #f87171 !important; }
+
+        /* CONTENU MAIN */
+        .main-wrapper { margin-left: 260px; padding: 40px; width: calc(100% - 260px); }
         
         .header-actions {
             display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;
@@ -143,8 +141,7 @@ $clients = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
         .badge { padding: 4px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; }
         .badge-active { background: #dcfce7; color: #166534; }
-        
-        body.dark .badge-active { background: #064e3b; color: #6ee7b7; } /* Badge adapté au mode sombre */
+        body.dark .badge-active { background: #064e3b; color: #6ee7b7; }
 
         .actions-btns { display: flex; gap: 10px; }
         .btn-icon { border: none; background: none; cursor: pointer; font-size: 16px; transition: 0.2s; }
@@ -153,30 +150,32 @@ $clients = $stmt->fetchAll(PDO::FETCH_ASSOC);
     </style>
 </head>
 <body id="body">
-    <!-- Script anti-flash amélioré -->
     <script>
         if(localStorage.getItem('theme') === 'dark'){
             document.getElementById('body').classList.add('dark');
         }
     </script>
 
-    <div class="sidebar">
+    <aside class="sidebar">
         <div class="logo"><i class="fas fa-university"></i> MyBank</div>
-        <nav>
-            <li>
-                <button id="darkBtn" class="dark-btn-custom">
-                    <i class="fas fa-moon" id="darkIcon"></i> <span id="darkText">Dark Mode</span>
-                </button>
-            </li>
+        <button id="darkBtn" class="menu-link">
+            <i class="fas fa-moon" id="darkIcon"></i> <span id="darkText">Dark Mode</span>
+        </button>
+        <nav style="display: flex; flex-direction: column; height: 100%;">
             <a href="dashboard.php" class="menu-link"><i class="fas fa-home"></i> Dashboard</a>
-            <a href="admin_clients.php" class="menu-link active"><i class="fas fa-users"></i> Clients</a>
+            <a href="clients.php" class="menu-link active"><i class="fas fa-users"></i> Clients</a>
             <a href="comptes.php" class="menu-link"><i class="fas fa-wallet"></i> Comptes</a>
             <a href="transactions.php" class="menu-link"><i class="fas fa-exchange-alt"></i> Transactions</a>
             <a href="parametre.php" class="menu-link"><i class="fas fa-cog"></i> Paramètres</a>
+            <div class="logout-box">
+                <a href="../login.php" class="menu-link logout-link">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </a>
+            </div>
         </nav>
-    </div>
+    </aside>
 
-    <div class="main-content">
+    <main class="main-wrapper">
         <div class="header-actions">
             <h1>Liste des Clients</h1>
             <a href="ajouter_client.php" class="btn-add"><i class="fas fa-plus"></i> Nouveau Client</a>
@@ -192,7 +191,7 @@ $clients = $stmt->fetchAll(PDO::FETCH_ASSOC);
                     <i class="fas fa-search"></i> Filtrer
                 </button>
                 <?php if($search !== ''): ?>
-                    <a href="admin_clients.php" class="btn-icon" style="align-self: center; color: var(--danger); text-decoration: none; font-size: 14px;">Effacer</a>
+                    <a href="clients.php" class="btn-icon" style="align-self: center; color: var(--danger); text-decoration: none; font-size: 14px;">Effacer</a>
                 <?php endif; ?>
             </form>
 
@@ -238,7 +237,7 @@ $clients = $stmt->fetchAll(PDO::FETCH_ASSOC);
                 </tbody>
             </table>
         </div>
-    </div>
+    </main>
 
     <script>
         const darkBtn = document.getElementById('darkBtn');
@@ -268,7 +267,6 @@ $clients = $stmt->fetchAll(PDO::FETCH_ASSOC);
             updateButtonUI(isDark);
         });
 
-        // Synchronisation directe au chargement du DOM
         if (localStorage.getItem('theme') === 'dark') {
             updateButtonUI(true);
         }
