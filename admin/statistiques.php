@@ -7,182 +7,86 @@ if(!isset($_SESSION['id'])){
     exit;
 }
 
+// Initialisation des variables pour éviter les erreurs de variables indéfinies
+$total_depot = 0;
+$total_retrait = 0;
+$nb_depot = 0;
+$nb_retrait = 0;
+$total_op = 0;
+$months = [];
+$depots = [];
+$retraits = [];
+$client_info = null;
+
 if($_SERVER['REQUEST_METHOD'] == 'GET'){
 
+    // L'ID reçu est l'ID de l'utilisateur (u.id) passé depuis comptes.php
     $id = isset($_GET['id']) ? (int) $_GET['id'] : 0;
 
-    $sql = "SELECT * FROM users u
-            JOIN accounts a ON a.user_id = u.id
-            WHERE u.id = :id";
-
-    $stmt = $conn->prepare($sql);
-    $stmt->execute([
-        ':id' => $id
-    ]);
-
-    $acc = $stmt->fetchAll(PDO::FETCH_ASSOC);
-
-    if(!empty($acc)){
-
-        $sql = "SELECT * FROM accounts 
-                WHERE user_id = :id";
+    if ($id > 0) {
+        // 1. Récupérer les infos du client et de son compte associé
+        $sql = "SELECT u.name, a.id AS account_id, a.account_number, a.balance 
+                FROM users u
+                JOIN accounts a ON a.user_id = u.id
+                WHERE u.id = :id LIMIT 1";
 
         $stmt = $conn->prepare($sql);
+        $stmt->execute([':id' => $id]);
+        $client_info = $stmt->fetch(PDO::FETCH_ASSOC);
 
-        $stmt->execute([
-            ':id' => $id
-        ]);
+        if($client_info){
+            $account_id = $client_info['account_id'];
 
-        $acc_id = $stmt->fetch(PDO::FETCH_ASSOC);
+            // 2. Requête Globale pour les compteurs (Boîtes de statistiques)
+            $sql = "SELECT 
+                SUM(CASE WHEN (type = 'deposit' OR type = 'transfer') AND receiver_account = :account_id THEN amount ELSE 0 END) AS total_depot,
+                SUM(CASE WHEN (type = 'withdraw' OR type = 'transfer') AND sender_account = :account_id THEN amount ELSE 0 END) AS total_retrait,
+                COUNT(CASE WHEN (type = 'deposit' OR type = 'transfer') AND receiver_account = :account_id THEN 1 END) AS nb_depot,
+                COUNT(CASE WHEN (type = 'withdraw' OR type = 'transfer') AND sender_account = :account_id THEN 1 END) AS nb_retrait
+                FROM transactions";
 
- 
+            $stmt = $conn->prepare($sql);
+            $stmt->execute([':account_id' => $account_id]);
+            $transactions = $stmt->fetch(PDO::FETCH_ASSOC);
 
-        $sql = "SELECT 
+            if ($transactions) {
+                $total_depot = $transactions['total_depot'] ?? 0;
+                $total_retrait = $transactions['total_retrait'] ?? 0;
+                $nb_depot = $transactions['nb_depot'] ?? 0;
+                $nb_retrait = $transactions['nb_retrait'] ?? 0;
+                $total_op = $nb_depot + $nb_retrait;
+            }
 
-        SUM(
-            CASE 
-                WHEN type = 'deposit'
-                AND receiver_account = :account_id
-                THEN amount
+            // 3. Requête par mois pour le Graphique Chart.js (Strictement filtrée)
+            $sql = "SELECT 
+                MONTHNAME(created_at) AS mois,
+                SUM(CASE WHEN (type = 'deposit' OR type = 'transfer') AND receiver_account = :account_id THEN amount ELSE 0 END) AS depot,
+                SUM(CASE WHEN (type = 'withdraw' OR type = 'transfer') AND sender_account = :account_id THEN amount ELSE 0 END) AS retrait
+                FROM transactions
+                WHERE sender_account = :account_id OR receiver_account = :account_id
+                GROUP BY YEAR(created_at), MONTH(created_at), MONTHNAME(created_at)
+                ORDER BY YEAR(created_at), MONTH(created_at)";
 
-                WHEN type = 'transfer'
-                AND receiver_account = :account_id
-                THEN amount
+            $stmt = $conn->prepare($sql);
+            $stmt->execute([':account_id' => $account_id]);
+            $chartData = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-                ELSE 0
-            END
-        ) AS total_depot,
-
-        SUM(
-            CASE 
-                WHEN type = 'withdraw'
-                AND sender_account = :account_id
-                THEN amount
-
-                WHEN type = 'transfer'
-                AND sender_account = :account_id
-                THEN amount
-
-                ELSE 0
-            END
-        ) AS total_retrait,
-
-        COUNT(
-            CASE 
-                WHEN (
-                    type = 'deposit'
-                    AND receiver_account = :account_id
-                )
-
-                OR (
-                    type = 'transfer'
-                    AND receiver_account = :account_id
-                )
-
-                THEN 1
-            END
-        ) AS nb_depot,
-
-        COUNT(
-            CASE 
-                WHEN (
-                    type = 'withdraw'
-                    AND sender_account = :account_id
-                )
-
-                OR (
-                    type = 'transfer'
-                    AND sender_account = :account_id
-                )
-
-                THEN 1
-            END
-        ) AS nb_retrait
-
-        FROM transactions";
-
-        $stmt = $conn->prepare($sql);
-
-        $stmt->execute([
-            ':account_id' => $acc_id['id']
-        ]);
-
-        $transactions = $stmt->fetch(PDO::FETCH_ASSOC);
-
-        $total_depot = $transactions['total_depot'] ?? 0;
-        $total_retrait = $transactions['total_retrait'] ?? 0;
-
-        $nb_depot = $transactions['nb_depot'] ?? 0;
-        $nb_retrait = $transactions['nb_retrait'] ?? 0;
-
-        $total_op = $nb_depot + $nb_retrait;
-
-
-        $sql = "SELECT 
-
-        MONTHNAME(created_at) AS mois,
-
-        SUM(
-            CASE 
-                WHEN type = 'deposit'
-                AND receiver_account = :account_id
-                THEN amount
-
-                WHEN type = 'transfer'
-                AND receiver_account = :account_id
-                THEN amount
-
-                ELSE 0
-            END
-        ) AS depot,
-
-        SUM(
-            CASE 
-                WHEN type = 'withdraw'
-                AND sender_account = :account_id
-                THEN amount
-
-                WHEN type = 'transfer'
-                AND sender_account = :account_id
-                THEN amount
-
-                ELSE 0
-            END
-        ) AS retrait
-
-        FROM transactions
-
-        WHERE sender_account = :account_id
-        OR receiver_account = :account_id
-
-        GROUP BY YEAR(created_at), MONTH(created_at)
-
-        ORDER BY YEAR(created_at), MONTH(created_at)";
-
-        $stmt = $conn->prepare($sql);
-
-        $stmt->execute([
-            ':account_id' => $acc_id['id']
-        ]);
-
-        $chartData = $stmt->fetchAll(PDO::FETCH_ASSOC);
-
-        $months = [];
-        $depots = [];
-        $retraits = [];
-
-        foreach($chartData as $row){
-
-            $months[] = $row['mois'];
-
-            $depots[] = $row['depot'];
-
-            $retraits[] = $row['retrait'];
+            foreach($chartData as $row){
+                $months[] = $row['mois'];
+                $depots[] = (float)$row['depot'];
+                $retraits[] = (float)$row['retrait'];
+            }
         }
     }
 }
-?>
 
+// Valeurs par défaut pour éviter que Chart.js ne plante si le compte est tout neuf (0 transaction)
+if (empty($months)) {
+    $months = ['Aucune activité'];
+    $depots = [0];
+    $retraits = [0];
+}
+?>
 
 <!DOCTYPE html>
 <html lang="fr">
@@ -205,14 +109,29 @@ if($_SERVER['REQUEST_METHOD'] == 'GET'){
             --success: #22c55e;
             --danger: #ef4444;
         }
+
+        /* Mode Sombre - Aligné avec vos autres fichiers */
+        body.dark {
+            --bg-color: #0f172a;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --white: #1e293b;
+            --border-color: #334155;
+            --sidebar-color: #0f172a;
+        }
+
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
-        body { background-color: var(--bg-color); display: flex; }
+        body { background-color: var(--bg-color); display: flex; color: var(--text-main); transition: background 0.3s, color 0.3s; }
         
-        .sidebar { width: 260px; height: 100vh; background-color: var(--sidebar-color); color: white; position: fixed; padding: 20px; }
+        .sidebar { width: 260px; height: 100vh; background-color: var(--sidebar-color); color: white; position: fixed; padding: 20px; border-right: 1px solid var(--border-color); display: flex; flex-direction: column; justify-content: space-between; }
         .logo { font-size: 24px; font-weight: 700; margin-bottom: 40px; color: #3b82f6; display: flex; align-items: center; gap: 10px; }
         .menu-link { display: flex; align-items: center; gap: 15px; color: #94a3b8; text-decoration: none; padding: 12px 15px; border-radius: 8px; transition: 0.3s; margin-bottom: 10px; }
         .menu-link:hover, .menu-link.active { background-color: var(--primary-color); color: white; }
         
+        /* Bouton Dark Mode */
+        .dark-mode-btn { background: none; border: none; color: #94a3b8; padding: 12px 15px; text-align: left; font-size: 16px; cursor: pointer; display: flex; align-items: center; gap: 15px; border-radius: 8px; transition: 0.3s; width: 100%; margin-top: auto; }
+        .dark-mode-btn:hover { background-color: #334155; color: white; }
+
         .main-content { margin-left: 260px; width: calc(100% - 260px); padding: 30px; }
         .header-flex { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
         
@@ -225,178 +144,214 @@ if($_SERVER['REQUEST_METHOD'] == 'GET'){
         .stat-box { flex: 1; background: var(--white); padding: 25px; border-radius: 12px; border: 1px solid var(--border-color); box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); display: flex; align-items: center; gap: 20px; }
         .stat-icon { width: 50px; height: 50px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 20px; }
         .icon-depot { background: #dcfce7; color: var(--success); }
+        body.dark .icon-depot { background: rgba(34, 197, 94, 0.15); }
         .icon-retrait { background: #fee2e2; color: var(--danger); }
+        body.dark .icon-retrait { background: rgba(239, 68, 68, 0.15); }
         .icon-total { background: #e0f2fe; color: var(--primary-color); }
+        body.dark .icon-total { background: rgba(37, 99, 235, 0.15); }
         
         .stat-info h3 { font-size: 14px; color: var(--text-muted); margin-bottom: 5px; text-transform: uppercase; }
         .stat-info p { font-size: 22px; font-weight: 700; color: var(--text-main); }
 
-        .btn-back { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; color: var(--text-main); background: #e2e8f0; padding: 10px 16px; border-radius: 8px; font-weight: 600; transition: 0.2s; }
-        .btn-back:hover { background: #cbd5e1; }
+        .btn-back { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; color: var(--text-main); background: var(--white); border: 1px solid var(--border-color); padding: 10px 16px; border-radius: 8px; font-weight: 600; transition: 0.2s; box-shadow: 0 2px 4px rgba(0,0,0,0.02); }
+        .btn-back:hover { background: #cbd5e1; color: #1e293b; }
+        .error-card { background: #fee2e2; color: #b91c1c; padding: 20px; border-radius: 8px; border: 1px solid #fca5a5; text-align: center; font-weight: 600; }
     </style>
      
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
-<body>
+<body id="body">
 
-    
     <div class="sidebar">
-        <div class="logo"><i class="fas fa-university"></i> MyBank</div>
-        <nav>
-            <a href="dashboard.php" class="menu-link"><i class="fas fa-home"></i> Dashboard</a>
-            <a href="clients.php" class="menu-link"><i class="fas fa-users"></i> Clients</a>
-            <a href="comptes.php" class="menu-link active"><i class="fas fa-wallet"></i> Comptes</a>
-            <a href="transactions.php" class="menu-link"><i class="fas fa-exchange-alt"></i> Transactions</a>
-            <a href="parametre.php" class="menu-link"><i class="fas fa-cog"></i> Paramètres</a>
-        </nav>
+        <div>
+            <div class="logo"><i class="fas fa-university"></i> MyBank</div>
+            <nav>
+                <a href="dashboard.php" class="menu-link"><i class="fas fa-home"></i> Dashboard</a>
+                <a href="clients.php" class="menu-link"><i class="fas fa-users"></i> Clients</a>
+                <a href="comptes.php" class="menu-link active"><i class="fas fa-wallet"></i> Comptes</a>
+                <a href="transactions.php" class="menu-link"><i class="fas fa-exchange-alt"></i> Transactions</a>
+                <a href="parametre.php" class="menu-link"><i class="fas fa-cog"></i> Paramètres</a>
+            </nav>
+        </div>
+        
+        <button class="dark-mode-btn" id="darkBtn">
+            <i class="fas fa-moon" id="darkIcon"></i> <span id="darkText">Dark Mode</span>
+        </button>
     </div>
 
-    
     <div class="main-content">
         <div class="header-flex">
             <h1>Statistiques d'Activité</h1>
             <a href="comptes.php" class="btn-back"><i class="fas fa-arrow-left"></i> Retour</a>
         </div>
 
-        <?php foreach($acc as $client):?>
-        <div class="account-card">
-            <h2><?= $client['name']?></h2>
-            <div class="account-details">
-                <p>N° Compte (RIB) : <strong><?= $client['account_number']?></strong></p>
-                <p>Solde Actuel : <strong><?= $client['balance']?> DH</strong></p>
+        <?php if($client_info): ?>
+            <div class="account-card">
+                <h2><?= htmlspecialchars($client_info['name']) ?></h2>
+                <div class="account-details">
+                    <p>N° Compte (RIB) : <strong><?= htmlspecialchars($client_info['account_number']) ?></strong></p>
+                    <p>Solde Actuel : <strong><?= number_format($client_info['balance'], 2, ',', ' ') ?> DH</strong></p>
+                </div>
             </div>
-        </div>
-        
+            
+            <div class="stats-grid">
+                <div class="stat-box">
+                    <div class="stat-icon icon-depot"><i class="fas fa-arrow-down"></i></div>
+                    <div class="stat-info">
+                        <h3>Total des Dépôts</h3>
+                        <p>+ <?= number_format($total_depot, 2, ',', ' ') ?> DH</p>
+                        <span style="font-size: 12px; color: var(--text-muted);"><?= $nb_depot ?> opérations</span>
+                    </div>
+                </div>
+     
+                <div class="stat-box">
+                    <div class="stat-icon icon-retrait"><i class="fas fa-arrow-up"></i></div>
+                    <div class="stat-info">
+                        <h3>Total des Retraits</h3>
+                        <p>- <?= number_format($total_retrait, 2, ',', ' ') ?> DH</p>
+                        <span style="font-size: 12px; color: var(--text-muted);"><?= $nb_retrait ?> opérations</span>
+                    </div>
+                </div>
+     
+                <div class="stat-box">
+                    <div class="stat-icon icon-total"><i class="fas fa-calculator"></i></div>
+                    <div class="stat-info">
+                        <h3>Mouvements de fonds</h3>
+                        <p><?= $total_op ?> Opérations</p>
+                        <span style="font-size: 12px; color: var(--text-muted);">Dépôts & Retraits cumulés</span>
+                    </div>
+                </div>
+            </div>
 
-        <div class="stats-grid">
-   
-            <div class="stat-box">
-                <div class="stat-icon icon-depot"><i class="fas fa-arrow-down"></i></div>
-                <div class="stat-info">
-                    <h3>Total des Dépôts</h3>
-                    <p>+ <?= $total_depot ?> DH</p>
-                    <span style="font-size: 12px; color: var(--text-muted);"><?= $nb_depot ?> opérations effectuées</span>
+            <div class="chart-container" style="background: var(--white); padding: 25px; border-radius: 12px; border: 1px solid var(--border-color); box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); margin-top: 25px;">
+                <h3 style="font-size: 16px; color: var(--text-main); margin-bottom: 20px; display: flex; align-items: center; gap: 10px;">
+                    <i class="fas fa-chart-line" style="color: var(--primary-color);"></i> Comparatif des Mouvements (Dépôts vs Retraits)
+                </h3>
+                <div style="position: relative; height:320px; width:100%;">
+                    <canvas id="doubleTradingChart"></canvas>
                 </div>
             </div>
- 
-            <div class="stat-box">
-                <div class="stat-icon icon-retrait"><i class="fas fa-arrow-up"></i></div>
-                <div class="stat-info">
-                    <h3>Total des Retraits</h3>
-                    <p>- <?= $total_retrait ?> DH</p>
-                    <span style="font-size: 12px; color: var(--text-muted);"><?= $nb_retrait ?> opérations effectuées</span>
-                </div>
+
+        <?php else: ?>
+            <div class="error-card">
+                <i class="fas fa-exclamation-triangle"></i> Aucun client trouvé pour cet identifiant.
             </div>
- 
-            <div class="stat-box">
-                <div class="stat-icon icon-total"><i class="fas fa-calculator"></i></div>
-                <div class="stat-info">
-                    <h3>Mouvements de fonds</h3>
-                    <p><?= $total_op ?> Opérations</p>
-                    <span style="font-size: 12px; color: var(--text-muted);">Dépôts & Retraits cumulés</span>
-                </div>
-            </div>
-        </div>
-        <?php endforeach ?>
-        <div class="chart-container" style="background: var(--white); padding: 25px; border-radius: 12px; border: 1px solid var(--border-color); box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); margin-top: 25px;">
-            <h3 style="font-size: 16px; color: var(--text-main); margin-bottom: 20px; display: flex; align-items: center; gap: 10px;">
-                <i class="fas fa-chart-line" style="color: var(--primary-color);"></i> Comparatif des Mouvements (Dépôts vs Retraits)
-            </h3>
-            <div style="position: relative; height:320px; width:100%;">
-                <canvas id="doubleTradingChart"></canvas>
-            </div>
-        </div>
+        <?php endif; ?>
     </div>
 
- 
     <script>
-        const ctx = document.getElementById('doubleTradingChart').getContext('2d');
-        
- 
-        const depositGradient = ctx.createLinearGradient(0, 0, 0, 300);
-        depositGradient.addColorStop(0, 'rgba(34, 197, 94, 0.2)');
-        depositGradient.addColorStop(1, 'rgba(34, 197, 94, 0.0)');
+        // --- LOGIQUE DU DARK MODE (Synchronisé avec clients.php / comptes.php) ---
+        const darkBtn = document.getElementById('darkBtn');
+        const body = document.getElementById('body');
+        const darkIcon = document.getElementById('darkIcon');
+        const darkText = document.getElementById('darkText');
 
- 
-        const withdrawGradient = ctx.createLinearGradient(0, 0, 0, 300);
-        withdrawGradient.addColorStop(0, 'rgba(239, 68, 68, 0.2)');
-        withdrawGradient.addColorStop(1, 'rgba(239, 68, 68, 0.0)');
+        function updateButtonUI(isDark) {
+            if (isDark) {
+                body.classList.add('dark');
+                darkIcon.className = "fas fa-sun";
+                darkText.textContent = "Light Mode";
+            } else {
+                body.classList.remove('dark');
+                darkIcon.className = "fas fa-moon";
+                darkText.textContent = "Dark Mode";
+            }
+        }
 
-        const doubleChart = new Chart(ctx, {
-            type: 'line',
-            data: {
-                labels: <?= json_encode($months) ?>,
-                datasets: [
-                    {
-                        label: 'Dépôts (Deposit)',
-                        data: <?= json_encode($depots) ?>,
-                        borderColor: '#22c55e',
-                        borderWidth: 3,
-                        pointBackgroundColor: '#22c55e',
-                        pointHoverRadius: 6,
-                        tension: 0.35,
-                        fill: true,
-                        backgroundColor: depositGradient
-                    },
-                    {
-                        label: 'Retraits (Withdraw)',
-                        data: <?= json_encode($retraits) ?>,
-                        borderColor: '#ef4444',
-                        borderWidth: 3,
-                        pointBackgroundColor: '#ef4444',
-                        pointHoverRadius: 6,
-                        tension: 0.35,
-                        fill: true,
-                        backgroundColor: withdrawGradient
-                    }
-                ]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: {
-                        display: true,
-                        position: 'top',
-                        labels: {
-                            font: { family: 'Inter', size: 13, weight: '600' },
-                            boxWidth: 12,
-                            boxHeight: 12,
+        darkBtn.addEventListener('click', () => {
+            body.classList.toggle('dark');
+            const isDark = body.classList.contains('dark');
+            localStorage.setItem('theme', isDark ? 'dark' : 'light');
+            updateButtonUI(isDark);
+        });
+
+        // Appliquer directement au chargement initial
+        if (localStorage.getItem('theme') === 'dark') {
+            updateButtonUI(true);
+        }
+
+        // --- CONTEXTE ET RENDU CHART.JS ---
+        const ctx = document.getElementById('doubleTradingChart')?.getContext('2d');
+        if (ctx) {
+            const depositGradient = ctx.createLinearGradient(0, 0, 0, 300);
+            depositGradient.addColorStop(0, 'rgba(34, 197, 94, 0.2)');
+            depositGradient.addColorStop(1, 'rgba(34, 197, 94, 0.0)');
+
+            const withdrawGradient = ctx.createLinearGradient(0, 0, 0, 300);
+            withdrawGradient.addColorStop(0, 'rgba(239, 68, 68, 0.2)');
+            withdrawGradient.addColorStop(1, 'rgba(239, 68, 68, 0.0)');
+
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: <?= json_encode($months) ?>,
+                    datasets: [
+                        {
+                            label: 'Dépôts (Deposit)',
+                            data: <?= json_encode($depots) ?>,
+                            borderColor: '#22c55e',
+                            borderWidth: 3,
+                            pointBackgroundColor: '#22c55e',
+                            pointHoverRadius: 6,
+                            tension: 0.35,
+                            fill: true,
+                            backgroundColor: depositGradient
+                        },
+                        {
+                            label: 'Retraits (Withdraw)',
+                            data: <?= json_encode($retraits) ?>,
+                            borderColor: '#ef4444',
+                            borderWidth: 3,
+                            pointBackgroundColor: '#ef4444',
+                            pointHoverRadius: 6,
+                            tension: 0.35,
+                            fill: true,
+                            backgroundColor: withdrawGradient
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'top',
+                            labels: {
+                                font: { family: 'Inter', size: 13, weight: '600' },
+                                usePointStyle: true,
+                                padding: 20
+                            }
+                        },
+                        tooltip: {
+                            backgroundColor: '#1e293b',
+                            padding: 12,
+                            cornerRadius: 8,
                             usePointStyle: true,
-                            pointStyle: 'circle',
-                            padding: 20
+                            callbacks: {
+                                label: function(context) {
+                                    return ' ' + context.dataset.label.split(' ')[0] + ' : ' + context.parsed.y.toLocaleString() + ' DH';
+                                }
+                            }
                         }
                     },
-                    tooltip: {
-                        backgroundColor: '#1e293b',
-                        titleFont: { family: 'Inter', size: 13 },
-                        bodyFont: { family: 'Inter', size: 14, weight: 'bold' },
-                        padding: 12,
-                        cornerRadius: 8,
-                        usePointStyle: true,
-                        callbacks: {
-                            label: function(context) {
-                                return ' ' + context.dataset.label.split(' ')[0] + ' : ' + context.parsed.y.toLocaleString() + ' DH';
+                    scales: {
+                        x: {
+                            grid: { display: false },
+                            ticks: { font: { family: 'Inter', size: 12 }, color: '#64748b' }
+                        },
+                        y: {
+                            grid: { color: '#f1f5f9' },
+                            ticks: { 
+                                font: { family: 'Inter', size: 12 }, 
+                                color: '#64748b',
+                                callback: function(value) { return value.toLocaleString() + ' DH'; }
                             }
                         }
                     }
-                },
-                scales: {
-                    x: {
-                        grid: { display: false },
-                        ticks: { font: { family: 'Inter', size: 12 }, color: '#64748b' }
-                    },
-                    y: {
-                        grid: { color: '#f1f5f9' },
-                        ticks: { 
-                            font: { family: 'Inter', size: 12 }, 
-                            color: '#64748b',
-                            callback: function(value) { return value.toLocaleString() + ' DH'; }
-                        }
-                    }
                 }
-            }
-        });
+            });
+        }
     </script>
 </body>
 </html>
