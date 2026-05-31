@@ -24,13 +24,10 @@ if($_SERVER['REQUEST_METHOD'] == 'POST'){
     $user = $stmt->fetch();
 
     if($user){
-
         echo "<script>
                 alert('Utilisateur existe déjà');
               </script>";
-
     }else{
-
         if(!empty($password) && strlen($password) >= 8){
 
             $hashpassword = password_hash($password, PASSWORD_DEFAULT);
@@ -39,7 +36,6 @@ if($_SERVER['REQUEST_METHOD'] == 'POST'){
                     VALUES(:fullname, :email, :password)";
 
             $stmt = $conn->prepare($sql);
-
             $stmt->execute([
                 ':fullname' => $fullname,
                 ':email' => $email,
@@ -54,7 +50,6 @@ if($_SERVER['REQUEST_METHOD'] == 'POST'){
                     VALUES(:user, :number)";
 
             $stmt = $conn->prepare($sql);
-
             $stmt->execute([
                 ':user' => $new_user_id,
                 ':number' => $account_number
@@ -64,11 +59,9 @@ if($_SERVER['REQUEST_METHOD'] == 'POST'){
                     alert('Client ajouté avec succès');
                     window.location.href='dashboard.php';
                   </script>";
-
             exit;
 
         }else{
-
             echo "<script>
                     alert('Le mot de passe doit contenir au moins 8 caractères');
                   </script>";
@@ -82,217 +75,245 @@ if($_SERVER['REQUEST_METHOD'] == 'POST'){
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ajouter Client</title>
+    <title>MyBank - Ajouter Client</title>
 
-  
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="icon" href="../icon's/icon_Banque.png">
-    
-    <link rel="stylesheet"
-    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
     <style>
-
-        *{
-            margin:0;
-            padding:0;
-            box-sizing:border-box;
-            font-family:'Poppins',sans-serif;
+        :root {
+            --primary-color: #2563eb;
+            --bg-color: #f8fafc;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --white: #ffffff;
+            --border-color: #e2e8f0;
+            --input-bg: #f8fafc;
         }
 
-        body{
-            min-height:100vh;
-            background: linear-gradient(135deg, #ffffff, #cbd5e1);
-            display:flex;
-            justify-content:center;
-            align-items:center;
-            padding:20px;
+        body.dark {
+            --primary-color: #3b82f6;
+            --bg-color: #0f172a;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --white: #1e293b;
+            --border-color: #334155;
+            --input-bg: #0f172a;
         }
 
-        .container{
-            width:100%;
-            max-width:650px;
-            background:rgba(255,255,255,0.08);
-            backdrop-filter:blur(18px);
-            border:1px solid rgba(255,255,255,0.15);
-            border-radius:25px;
-            padding:40px;
-            box-shadow:0 15px 40px rgba(0,0,0,0.3);
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
         }
 
-        .title{
-            text-align:center;
-            margin-bottom:35px;
-            color:rgb(37, 100, 235);
+        body {
+            min-height: 100vh;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            transition: background-color 0.3s, color 0.3s;
         }
 
-        .title h1{
-            font-size:32px;
-            margin-bottom:8px;
+        .container {
+            width: 100%;
+            max-width: 550px;
+            background: var(--white);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 40px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+            position: relative;
+            transition: background-color 0.3s, border-color 0.3s;
         }
 
-        .title p{
-            color:rgb(0, 0, 0);;
-            font-size:15px;
+        .btn-back {
+            position: absolute;
+            top: 25px;
+            left: 25px;
+            text-decoration: none;
+            color: var(--text-muted);
+            font-size: 14px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: color 0.2s;
+        }
+        .btn-back:hover {
+            color: var(--primary-color);
         }
 
-        .form-group{
-            margin-bottom:22px;
+        .title {
+            text-align: center;
+            margin-bottom: 35px;
+            margin-top: 10px;
         }
 
-        .form-group label{
-            display:block;
-            color:rgb(37, 100, 235);
-            margin-bottom:8px;
-            font-size:14px;
-            font-weight:500;
+        .title h1 {
+            font-size: 26px;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 6px;
         }
 
-        .input-box{
-            position:relative;
+        .title p {
+            color: var(--text-muted);
+            font-size: 14px;
         }
 
-        .input-box i{
-            position:absolute;
-            top:50%;
-            left:15px;
-            transform:translateY(-50%);
-            color:#94a3b8;
+        .form-group {
+            margin-bottom: 24px;
         }
 
-        .input-box input{
-            width:100%;
-            padding:15px 15px 15px 48px;
-            border:none;
-            outline:none;
-            border-radius:14px;
-            background:rgba(255,255,255,0.12);
-            color:white;
-            font-size:15px;
-            transition:0.3s;
+        .form-group label {
+            display: block;
+            color: var(--text-main);
+            margin-bottom: 8px;
+            font-size: 14px;
+            font-weight: 600;
         }
 
-        .input-box input::placeholder{
-            color:rgba(0, 0, 0, 0.9);
+        .input-box {
+            position: relative;
         }
 
-        .input-box input:focus{
-            background:rgba(255,255,255,0.18);
-            box-shadow:0 0 10px rgba(59,130,246,0.4);
+        .input-box i {
+            position: absolute;
+            top: 50%;
+            left: 16px;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            transition: color 0.3s;
         }
 
-        .btn{
-            width:100%;
-            padding:15px;
-            border:none;
-            border-radius:14px;
-            background:linear-gradient(to right,#3b82f6,#2563eb);
-            color:white;
-            font-size:16px;
-            font-weight:600;
-            cursor:pointer;
-            transition:0.3s;
-            margin-top:10px;
+        .input-box input {
+            width: 100%;
+            padding: 14px 16px 14px 48px;
+            border: 1px solid var(--border-color);
+            outline: none;
+            border-radius: 10px;
+            background-color: var(--input-bg);
+            color: var(--text-main);
+            font-size: 15px;
+            transition: border-color 0.3s, background-color 0.3s, box-shadow 0.3s;
         }
 
-        .btn:hover{
-            transform:translateY(-3px);
-            box-shadow:0 10px 20px rgba(37,99,235,0.35);
+        .input-box input::placeholder {
+            color: var(--text-muted);
+            opacity: 0.7;
         }
 
-        @media(max-width:768px){
+        .input-box input:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+        }
+        .input-box input:focus + i {
+            color: var(--primary-color);
+        }
 
-            .container{
-                padding:25px;
+        .btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 10px;
+            background: var(--primary-color);
+            color: white;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            transition: background-color 0.2s, transform 0.2s, box-shadow 0.2s;
+            margin-top: 10px;
+        }
+
+        .btn:hover {
+            background-color: #1d4ed8;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
+        }
+
+        body.dark .btn:hover {
+            background-color: #2563eb;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+        }
+
+        @media(max-width:576px){
+            .container {
+                padding: 30px 20px;
             }
-
-            .title h1{
-                font-size:26px;
+            .title h1 {
+                font-size: 22px;
             }
-
         }
-
-        @media(max-width:480px){
-
-            .container{
-                padding:20px;
-                border-radius:18px;
-            }
-
-            .title h1{
-                font-size:22px;
-            }
-
-            .input-box input{
-                font-size:14px;
-            }
-
-        }
-
     </style>
-
 </head>
-<body>
+<body id="body">
+
+    <script>
+        if(localStorage.getItem('theme') === 'dark'){
+            document.getElementById('body').classList.add('dark');
+        }
+    </script>
 
     <div class="container">
+        
+        <a href="clients.php" class="btn-back">
+            <i class="fa-solid fa-arrow-left"></i> Retour
+        </a>
 
         <div class="title">
             <h1>Ajouter un Client</h1>
-            <p>Créer un nouveau compte bancaire</p>
+            <p>Créer un nouveau compte client MyBank</p>
         </div>
 
         <form method="POST">
 
             <div class="form-group">
-
                 <label>Nom Complet</label>
-
                 <div class="input-box">
                     <i class="fa-solid fa-user"></i>
-
                     <input 
                         type="text" 
                         name="fullname" 
-                        placeholder="Entrer le nom complet"
+                        placeholder="Ex: Alexandre Bernard"
                         required
                     >
                 </div>
-
             </div>
 
             <div class="form-group">
-
-                <label>Email</label>
-
+                <label>Adresse Email</label>
                 <div class="input-box">
                     <i class="fa-solid fa-envelope"></i>
-
                     <input 
                         type="email" 
                         name="email" 
-                        placeholder="Entrer l'email"
+                        placeholder="Ex: alexandre@mail.com"
                         required
                     >
                 </div>
-
             </div>
 
             <div class="form-group">
-
                 <label>Mot de passe</label>
-
                 <div class="input-box">
                     <i class="fa-solid fa-lock"></i>
-
                     <input 
                         type="password" 
                         name="password" 
-                        placeholder="Créer un mot de passe"
+                        placeholder="Minimum 8 caractères"
                         required
                     >
                 </div>
-
             </div>
 
             <button type="submit" class="btn">
@@ -301,7 +322,6 @@ if($_SERVER['REQUEST_METHOD'] == 'POST'){
             </button>
 
         </form>
-
     </div>
 
 </body>
