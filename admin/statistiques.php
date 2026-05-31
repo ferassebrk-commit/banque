@@ -93,8 +93,8 @@ if (empty($months)) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MyBank - Statistiques du Compte</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <title>MyBank | Statistiques du Compte</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="icon" href="../icon's/icon_Banque.png">
     <style>
@@ -108,41 +108,95 @@ if (empty($months)) {
             --border-color: #e2e8f0;
             --success: #22c55e;
             --danger: #ef4444;
+            --warning: #f59e0b;
+            --table-header-bg: #f1f5f9;
+            --input-bg: #ffffff;
+            --card-title-border: #f1f5f9;
         }
 
-        /* Mode Sombre - Aligné avec vos autres fichiers */
         body.dark {
+            --primary-color: #3b82f6;
             --bg-color: #0f172a;
+            --sidebar-color: #0f172a;
             --text-main: #f8fafc;
             --text-muted: #94a3b8;
             --white: #1e293b;
             --border-color: #334155;
-            --sidebar-color: #0f172a;
+            --table-header-bg: #1e293b;
+            --input-bg: #0f172a;
+            --card-title-border: #334155;
         }
 
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
-        body { background-color: var(--bg-color); display: flex; color: var(--text-main); transition: background 0.3s, color 0.3s; }
         
-        .sidebar { width: 260px; height: 100vh; background-color: var(--sidebar-color); color: white; position: fixed; padding: 20px; border-right: 1px solid var(--border-color); display: flex; flex-direction: column; justify-content: space-between; }
+        body { 
+            background-color: var(--bg-color); 
+            color: var(--text-main);
+            display: flex; 
+            min-height: 100vh; 
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        h1, h2, h3, p, span, input, label, .account-card, .stat-box, .chart-container, .menu-link { transition: color 0.3s, background-color 0.3s, border-color 0.3s; }
+
+        /* SIDEBAR UNIFORMISÉE */
+        .sidebar {
+            width: 260px; height: 100vh; background-color: var(--sidebar-color);
+            color: white; position: fixed; padding: 20px;
+            left: 0; top: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            border-right: 1px solid var(--border-color);
+            transition: background-color 0.3s;
+        }
+        
         .logo { font-size: 24px; font-weight: 700; margin-bottom: 40px; color: #3b82f6; display: flex; align-items: center; gap: 10px; }
-        .menu-link { display: flex; align-items: center; gap: 15px; color: #94a3b8; text-decoration: none; padding: 12px 15px; border-radius: 8px; transition: 0.3s; margin-bottom: 10px; }
-        .menu-link:hover, .menu-link.active { background-color: var(--primary-color); color: white; }
         
-        /* Bouton Dark Mode */
+        .menu-link {
+            display: flex; align-items: center; gap: 15px; color: #94a3b8;
+            text-decoration: none; padding: 12px 15px; border-radius: 8px; transition: 0.3s; margin-bottom: 10px;
+            background: transparent;
+            border: none;
+            width: 100%;
+            cursor: pointer;
+            text-align: left;
+            font-size: 14px;
+        }
+        .menu-link:hover, .menu-link.active { background-color: var(--primary-color); color: white; }
+
         .dark-mode-btn { background: none; border: none; color: #94a3b8; padding: 12px 15px; text-align: left; font-size: 16px; cursor: pointer; display: flex; align-items: center; gap: 15px; border-radius: 8px; transition: 0.3s; width: 100%; margin-top: auto; }
         .dark-mode-btn:hover { background-color: #334155; color: white; }
 
-        .main-content { margin-left: 260px; width: calc(100% - 260px); padding: 30px; }
-        .header-flex { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+        .logout-box {
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            padding-top: 15px;
+            margin-top: 15px;
+        }
+        .logout-link { color: #ef4444 !important; }
+        .logout-link:hover { background-color: rgba(239, 68, 68, 0.1) !important; color: #f87171 !important; }
+
+        /* CONTENU MAIN */
+        .main-content { margin-left: 260px; padding: 40px; width: calc(100% - 260px); }
         
-        .account-card { background: var(--white); padding: 20px; border-radius: 12px; border: 1px solid var(--border-color); margin-bottom: 25px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); }
-        .account-card h2 { color: var(--primary-color); margin-bottom: 10px; }
+        header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 32px; }
+        header h1 { color: var(--text-main); }
+        
+        .admin-badge {
+            background: var(--white); color: var(--text-main);
+            padding: 8px 16px; border-radius: 50px; border: 1px solid var(--border-color);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .account-card { background: var(--white); padding: 25px; border-radius: 16px; border: 1px solid var(--border-color); margin-bottom: 25px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); }
+        .account-card h2 { color: var(--primary-color); margin-bottom: 12px; font-size: 22px; }
         .account-details { display: flex; gap: 40px; color: var(--text-muted); font-size: 14px; }
         .account-details strong { color: var(--text-main); }
 
         .stats-grid { display: flex; gap: 20px; margin-bottom: 30px; }
-        .stat-box { flex: 1; background: var(--white); padding: 25px; border-radius: 12px; border: 1px solid var(--border-color); box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); display: flex; align-items: center; gap: 20px; }
-        .stat-icon { width: 50px; height: 50px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 20px; }
+        .stat-box { flex: 1; background: var(--white); padding: 25px; border-radius: 16px; border: 1px solid var(--border-color); box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); display: flex; align-items: center; gap: 20px; }
+        .stat-icon { width: 50px; height: 50px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 20px; }
+        
         .icon-depot { background: #dcfce7; color: var(--success); }
         body.dark .icon-depot { background: rgba(34, 197, 94, 0.15); }
         .icon-retrait { background: #fee2e2; color: var(--danger); }
@@ -150,22 +204,31 @@ if (empty($months)) {
         .icon-total { background: #e0f2fe; color: var(--primary-color); }
         body.dark .icon-total { background: rgba(37, 99, 235, 0.15); }
         
-        .stat-info h3 { font-size: 14px; color: var(--text-muted); margin-bottom: 5px; text-transform: uppercase; }
+        .stat-info h3 { font-size: 13px; color: var(--text-muted); margin-bottom: 6px; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px; }
         .stat-info p { font-size: 22px; font-weight: 700; color: var(--text-main); }
 
-        .btn-back { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; color: var(--text-main); background: var(--white); border: 1px solid var(--border-color); padding: 10px 16px; border-radius: 8px; font-weight: 600; transition: 0.2s; box-shadow: 0 2px 4px rgba(0,0,0,0.02); }
+        .btn-back { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; color: var(--text-main); background: var(--white); border: 1px solid var(--border-color); padding: 10px 18px; border-radius: 8px; font-weight: 600; transition: 0.2s; box-shadow: 0 2px 4px rgba(0,0,0,0.02); }
         .btn-back:hover { background: #cbd5e1; color: #1e293b; }
+        body.dark .btn-back:hover { background: #334155; color: white; }
+
         .error-card { background: #fee2e2; color: #b91c1c; padding: 20px; border-radius: 8px; border: 1px solid #fca5a5; text-align: center; font-weight: 600; }
+        body.dark .error-card { background-color: #7f1d1d; color: #fca5a5; border: 1px solid #b91c1c; }
     </style>
      
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body id="body">
 
-    <div class="sidebar">
+    <script>
+        if(localStorage.getItem('theme') === 'dark'){
+            document.getElementById('body').classList.add('dark');
+        }
+    </script>
+
+    <aside class="sidebar">
         <div>
             <div class="logo"><i class="fas fa-university"></i> MyBank</div>
-            <nav>
+            <nav style="display: flex; flex-direction: column;">
                 <a href="dashboard.php" class="menu-link"><i class="fas fa-home"></i> Dashboard</a>
                 <a href="clients.php" class="menu-link"><i class="fas fa-users"></i> Clients</a>
                 <a href="comptes.php" class="menu-link active"><i class="fas fa-wallet"></i> Comptes</a>
@@ -174,16 +237,28 @@ if (empty($months)) {
             </nav>
         </div>
         
-        <button class="dark-mode-btn" id="darkBtn">
-            <i class="fas fa-moon" id="darkIcon"></i> <span id="darkText">Dark Mode</span>
-        </button>
-    </div>
-
-    <div class="main-content">
-        <div class="header-flex">
-            <h1>Statistiques d'Activité</h1>
-            <a href="comptes.php" class="btn-back"><i class="fas fa-arrow-left"></i> Retour</a>
+        <div>
+            <button class="dark-mode-btn" id="darkBtn">
+                <i class="fas fa-moon" id="darkIcon"></i> <span id="darkText">Dark Mode</span>
+            </button>
+            <div class="logout-box">
+                <a href="../login.php" class="menu-link logout-link">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </a>
+            </div>
         </div>
+    </aside>
+
+    <main class="main-content">
+        <header>
+            <div style="display: flex; align-items: center; gap: 20px;">
+                <a href="comptes.php" class="btn-back"><i class="fas fa-arrow-left"></i> Retour</a>
+                <h1>Statistiques d'Activité</h1>
+            </div>
+            <div class="admin-badge">
+                <strong><?= htmlspecialchars($_SESSION['username'] ?? 'Admin') ?></strong>
+            </div>
+        </header>
 
         <?php if($client_info): ?>
             <div class="account-card">
@@ -223,7 +298,7 @@ if (empty($months)) {
                 </div>
             </div>
 
-            <div class="chart-container" style="background: var(--white); padding: 25px; border-radius: 12px; border: 1px solid var(--border-color); box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); margin-top: 25px;">
+            <div class="chart-container" style="background: var(--white); padding: 25px; border-radius: 16px; border: 1px solid var(--border-color); box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); margin-top: 25px;">
                 <h3 style="font-size: 16px; color: var(--text-main); margin-bottom: 20px; display: flex; align-items: center; gap: 10px;">
                     <i class="fas fa-chart-line" style="color: var(--primary-color);"></i> Comparatif des Mouvements (Dépôts vs Retraits)
                 </h3>
@@ -237,10 +312,9 @@ if (empty($months)) {
                 <i class="fas fa-exclamation-triangle"></i> Aucun client trouvé pour cet identifiant.
             </div>
         <?php endif; ?>
-    </div>
+    </main>
 
     <script>
-        // --- LOGIQUE DU DARK MODE (Synchronisé avec clients.php / comptes.php) ---
         const darkBtn = document.getElementById('darkBtn');
         const body = document.getElementById('body');
         const darkIcon = document.getElementById('darkIcon');
@@ -259,18 +333,16 @@ if (empty($months)) {
         }
 
         darkBtn.addEventListener('click', () => {
-            body.classList.toggle('dark');
-            const isDark = body.classList.contains('dark');
+            const isDark = body.classList.toggle('dark');
             localStorage.setItem('theme', isDark ? 'dark' : 'light');
             updateButtonUI(isDark);
         });
 
-        // Appliquer directement au chargement initial
         if (localStorage.getItem('theme') === 'dark') {
             updateButtonUI(true);
         }
 
-        // --- CONTEXTE ET RENDU CHART.JS ---
+        // Configuration Chart.js
         const ctx = document.getElementById('doubleTradingChart')?.getContext('2d');
         if (ctx) {
             const depositGradient = ctx.createLinearGradient(0, 0, 0, 300);
@@ -341,7 +413,7 @@ if (empty($months)) {
                             ticks: { font: { family: 'Inter', size: 12 }, color: '#64748b' }
                         },
                         y: {
-                            grid: { color: '#f1f5f9' },
+                            grid: { color: 'rgba(148, 163, 184, 0.1)' },
                             ticks: { 
                                 font: { family: 'Inter', size: 12 }, 
                                 color: '#64748b',
