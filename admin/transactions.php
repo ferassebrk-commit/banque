@@ -75,13 +75,13 @@ $transferts = $stmt->fetchAll(PDO::FETCH_ASSOC);
             --warning: #f59e0b;
             --table-header-bg: #f1f5f9;
             --input-bg: #ffffff;
-            --btn-action-bg: #f1f5f9;
+            --btn-action-bg: #cbd5e1;
         }
 
         body.dark {
             --primary-color: #3b82f6;
             --bg-color: #0f172a;
-            --sidebar-color: #020617;
+            --sidebar-color: #0f172a;
             --text-main: #f8fafc;
             --text-muted: #94a3b8;
             --white: #1e293b;
@@ -110,7 +110,8 @@ $transferts = $stmt->fetchAll(PDO::FETCH_ASSOC);
             left: 0; top: 0;
             display: flex;
             flex-direction: column;
-            transition: background-color 0.3s;
+            justify-content: space-between;
+            border-right: 1px solid var(--border-color);
         }
         
         .logo { font-size: 24px; font-weight: 700; margin-bottom: 40px; color: #3b82f6; display: flex; align-items: center; gap: 10px; }
@@ -127,12 +128,14 @@ $transferts = $stmt->fetchAll(PDO::FETCH_ASSOC);
         }
         .menu-link:hover, .menu-link.active { background-color: var(--primary-color); color: white; }
 
-        .logout-box {
-            margin-top: auto;  
-            border-top: 1px solid rgba(255, 255, 255, 0.1);
-            padding-top: 20px;
-        }
+        .dark-mode-btn { background: none; border: none; color: #94a3b8; padding: 12px 15px; text-align: left; font-size: 16px; cursor: pointer; display: flex; align-items: center; gap: 15px; border-radius: 8px; transition: 0.3s; width: 100%; margin-top: auto; }
+        .dark-mode-btn:hover { background-color: #334155; color: white; }
 
+        .logout-box {
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            padding-top: 15px;
+            margin-top: 15px;
+        }
         .logout-link { color: #ef4444 !important; }
         .logout-link:hover { background-color: rgba(239, 68, 68, 0.1) !important; color: #f87171 !important; }
 
@@ -141,42 +144,55 @@ $transferts = $stmt->fetchAll(PDO::FETCH_ASSOC);
         .header-flex { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
 
         .table-container {
-            background: var(--white); padding: 20px; border-radius: 12px;
+            background: var(--white); padding: 25px; border-radius: 12px;
             border: 1px solid var(--border-color); box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
         }
 
-        .filter-bar form { display: flex; gap: 10px; margin-bottom: 20px; width: 100%; }
+        /* BARRE DE FILTRES BIEN COORDONNÉE */
+        .filter-bar form { display: flex; gap: 15px; margin-bottom: 25px; width: 100%; align-items: center; }
         .filter-bar select, .filter-bar input {
-            padding: 8px 12px; border: 1px solid var(--border-color); border-radius: 6px; font-size: 14px;
-            background-color: var(--input-bg); color: var(--text-main);
+            padding: 10px 14px; border: 1px solid var(--border-color); border-radius: 8px; font-size: 14px;
+            background-color: var(--input-bg); color: var(--text-main); outline: none;
         }
+        .filter-bar select:focus, .filter-bar input:focus { border-color: var(--primary-color); }
 
-        table { width: 100%; border-collapse: collapse; }
-        table th { text-align: left; padding: 15px; background: var(--table-header-bg); color: var(--text-muted); font-size: 12px; text-transform: uppercase; }
-        table td { padding: 15px; border-bottom: 1px solid var(--border-color); font-size: 14px; color: var(--text-main); }
+        /* ORGANISATION & DESIGN DU TABLEAU */
+        table { width: 100%; border-collapse: collapse; text-align: left; margin-top: 10px; }
+        table th { padding: 16px 20px; background: var(--table-header-bg); color: var(--text-muted); font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+        table td { padding: 16px 20px; border-bottom: 1px solid var(--border-color); font-size: 14px; color: var(--text-main); vertical-align: middle; }
+        
+        table tr:hover td { background-color: rgba(0, 0, 0, 0.015); }
+        body.dark table tr:hover td { background-color: rgba(255, 255, 255, 0.015); }
 
+        /* ICONS ET BADGES TYPES */
+        .type-badge { display: inline-flex; align-items: center; gap: 8px; font-weight: 500; text-transform: capitalize; }
         .type-icon {
-            width: 30px; height: 30px; border-radius: 6px; display: inline-flex;
-            align-items: center; justify-content: center; margin-right: 10px; font-size: 12px;
+            width: 28px; height: 28px; border-radius: 6px; display: inline-flex;
+            align-items: center; justify-content: center; font-size: 12px;
         }
         .bg-virement { background: #dbeafe; color: #1e40af; }
         .bg-depot { background: #dcfce7; color: #166534; }
         .bg-retrait { background: #fee2e2; color: #991b1b; }
 
-        body.dark .bg-virement { background: #1e3a8a; color: #93c5fd; }
-        body.dark .bg-depot { background: #064e3b; color: #6ee7b7; }
-        body.dark .bg-retrait { background: #7f1d1d; color: #fca5a5; }
+        body.dark .bg-virement { background: rgba(30, 58, 138, 0.4); color: #93c5fd; }
+        body.dark .bg-depot { background: rgba(6, 78, 59, 0.4); color: #6ee7b7; }
+        body.dark .bg-retrait { background: rgba(127, 29, 29, 0.4); color: #fca5a5; }
 
-        .amount { font-weight: 700; }
+        /* MONTANTS ET STATUTS */
+        .amount { font-weight: 700; white-space: nowrap; }
         .amt-pos { color: var(--success); }
         .amt-neg { color: var(--danger); }
 
-        .status-pill { padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+        .status-pill { padding: 5px 12px; border-radius: 50px; font-size: 12px; font-weight: 600; text-transform: uppercase; }
         .status-ok { background: #dcfce7; color: #166534; }
         body.dark .status-ok { background: #064e3b; color: #6ee7b7; }
 
-        .btn-view { border: none; background: var(--btn-action-bg); padding: 10px 15px; border-radius: 6px; cursor: pointer; color: var(--text-main); transition: 0.2s; }
-        .btn-view:hover { opacity: 0.9; }
+        /* BOUTONS ACTIONS */
+        .btn-view { display: inline-flex; align-items: center; gap: 8px; border: none; background: var(--primary-color); color: white; padding: 10px 18px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 14px; transition: 0.2s; }
+        .btn-view:hover { opacity: 0.9; transform: translateY(-1px); }
+        .btn-action { border: none; background: var(--btn-action-bg); padding: 8px 12px; border-radius: 6px; cursor: pointer; color: var(--text-main); transition: 0.2s; }
+        .btn-action:hover { background: #cbd5e1; color: #0f172a; }
+        body.dark .btn-action:hover { background: #475569; color: #ffffff; }
     </style>
 </head>
 <body id="body">
@@ -187,28 +203,33 @@ $transferts = $stmt->fetchAll(PDO::FETCH_ASSOC);
     </script>
 
     <aside class="sidebar">
-        <div class="logo"><i class="fas fa-university"></i> MyBank</div>
-        <button id="darkBtn" class="menu-link">
-            <i class="fas fa-moon" id="darkIcon"></i> <span id="darkText">Dark Mode</span>
-        </button>
-        <nav style="display: flex; flex-direction: column; height: 100%;">
-            <a href="dashboard.php" class="menu-link"><i class="fas fa-home"></i> Dashboard</a>
-            <a href="clients.php" class="menu-link"><i class="fas fa-users"></i> Clients</a>
-            <a href="comptes.php" class="menu-link"><i class="fas fa-wallet"></i> Comptes</a>
-            <a href="transactions.php" class="menu-link active"><i class="fas fa-exchange-alt"></i> Transactions</a>
-            <a href="parametre.php" class="menu-link"><i class="fas fa-cog"></i> Paramètres</a>
+        <div>
+            <div class="logo"><i class="fas fa-university"></i> MyBank</div>
+            <nav style="display: flex; flex-direction: column;">
+                <a href="dashboard.php" class="menu-link"><i class="fas fa-home"></i> Dashboard</a>
+                <a href="clients.php" class="menu-link"><i class="fas fa-users"></i> Clients</a>
+                <a href="comptes.php" class="menu-link"><i class="fas fa-wallet"></i> Comptes</a>
+                <a href="transactions.php" class="menu-link active"><i class="fas fa-exchange-alt"></i> Transactions</a>
+                <a href="parametre.php" class="menu-link"><i class="fas fa-cog"></i> Paramètres</a>
+            </nav>
+        </div>
+        
+        <div>
+            <button class="dark-mode-btn" id="darkBtn">
+                <i class="fas fa-moon" id="darkIcon"></i> <span id="darkText">Dark Mode</span>
+            </button>
             <div class="logout-box">
                 <a href="../login.php" class="menu-link logout-link">
                     <i class="fas fa-sign-out-alt"></i> Logout
                 </a>
             </div>
-        </nav>
+        </div>
     </aside>
 
     <main class="main-wrapper">
         <div class="header-flex">
             <h1>Historique des Transactions</h1>
-            <button class="btn-view" style="background: var(--primary-color); color: white; padding: 10px 20px;">
+            <button class="btn-view">
                 <i class="fas fa-download"></i> Exporter PDF
             </button>
         </div>
@@ -216,7 +237,7 @@ $transferts = $stmt->fetchAll(PDO::FETCH_ASSOC);
         <div class="table-container">
             <div class="filter-bar">
                 <form action="" method="GET">
-                    <input type="text" name="RIB" placeholder="Rechercher par RIB..." style="flex: 2;" value="<?= htmlspecialchars($_GET['RIB'] ?? '') ?>">
+                    <input type="text" name="RIB" placeholder="Rechercher par n° de compte (RIB)..." style="flex: 2;" value="<?= htmlspecialchars($_GET['RIB'] ?? '') ?>">
                     
                     <select name="choix" style="flex: 1;">
                         <option value="all">Tous les types</option>
@@ -227,8 +248,8 @@ $transferts = $stmt->fetchAll(PDO::FETCH_ASSOC);
                     
                     <input type="date" name="date" style="flex: 1;" value="<?= htmlspecialchars($_GET['date'] ?? '') ?>">
                     
-                    <button type="submit" class="btn-view" style="background: var(--primary-color); color: white; padding: 10px 20px;">
-                        <i class="fas fa-search"></i> Chercher
+                    <button type="submit" class="btn-view">
+                        <i class="fas fa-search"></i> Filtrer
                     </button>
                 </form>
             </div>
@@ -236,56 +257,58 @@ $transferts = $stmt->fetchAll(PDO::FETCH_ASSOC);
             <table>
                 <thead>
                     <tr>
-                        <th>Date & Heure</th>
-                        <th>Type</th>
-                        <th>Source / Destination</th>
-                        <th>Montant</th>
-                        <th>Statut</th>
-                        <th>Action</th>
+                        <th style="width: 18%;">Date & Heure</th>
+                        <th style="width: 15%;">Type</th>
+                        <th style="width: 32%;">Acteurs (Source ➜ Destination)</th>
+                        <th style="width: 18%;">Montant</th>
+                        <th style="width: 12%;">Statut</th>
+                        
                     </tr>
                 </thead>
                 <tbody>
                    <?php if (count($transferts) > 0): ?>
-                       <?php foreach($transferts as $transfert): ?>
+                        <?php foreach($transferts as $transfert): ?>
                         <tr>
-                            <td><?= htmlspecialchars($transfert['created_at']) ?></td>
+                            <td style="color: var(--text-muted); font-size: 13px;"><?= htmlspecialchars($transfert['created_at']) ?></td>
                             <td>
-                                <?php if($transfert['type'] == "deposit"){ ?>
-                                    <span class="type-icon bg-depot"><i class="fas fa-arrow-down"></i></span>
-                                    <?= htmlspecialchars($transfert['type']) ?>
-                                <?php } elseif($transfert['type'] == "transfer"){ ?>
-                                    <span class="type-icon bg-virement"><i class="fas fa-exchange-alt"></i></span>
-                                    <?= htmlspecialchars($transfert['type']) ?>
-                                <?php } else { ?>
-                                    <span class="type-icon bg-retrait"><i class="fas fa-arrow-up"></i></span>
-                                    <?= htmlspecialchars($transfert['type']) ?>
-                                <?php } ?>
+                                <div class="type-badge">
+                                    <?php if($transfert['type'] == "deposit"){ ?>
+                                        <span class="type-icon bg-depot"><i class="fas fa-arrow-down"></i></span>
+                                        Dépôt
+                                    <?php } elseif($transfert['type'] == "transfer"){ ?>
+                                        <span class="type-icon bg-virement"><i class="fas fa-exchange-alt"></i></span>
+                                        Virement
+                                    <?php } else { ?>
+                                        <span class="type-icon bg-retrait"><i class="fas fa-arrow-up"></i></span>
+                                        Retrait
+                                    <?php } ?>
+                                </div>
                             </td>
                             <td>
                                 <?php if ($transfert['type'] == 'deposit'): ?>
-                                    <span style="color: var(--text-muted);">Dépôt sur :</span> <?= htmlspecialchars($transfert['receiver_name'] ?? 'Inconnu') ?>
+                                    <span style="color: var(--text-muted);">Vers :</span> <strong><?= htmlspecialchars($transfert['receiver_name'] ?? 'Inconnu') ?></strong>
                                 <?php elseif ($transfert['type'] == 'withdraw'): ?>
-                                    <span style="color: var(--text-muted);">Retrait de :</span> <?= htmlspecialchars($transfert['sender_name'] ?? 'Inconnu') ?>
+                                    <span style="color: var(--text-muted);">Depuis :</span> <strong><?= htmlspecialchars($transfert['sender_name'] ?? 'Inconnu') ?></strong>
                                 <?php else: ?>
-                                    <?= htmlspecialchars($transfert['sender_name'] ?? 'Inconnu') ?> 
-                                    <i class="fas fa-arrow-right" style="font-size: 10px; margin: 0 4px;"></i> 
-                                    <?= htmlspecialchars($transfert['receiver_name'] ?? 'Inconnu') ?>
+                                    <strong><?= htmlspecialchars($transfert['sender_name'] ?? 'Inconnu') ?></strong> 
+                                    <i class="fas fa-long-arrow-alt-right" style="color: var(--primary-color); margin: 0 6px;"></i> 
+                                    <strong><?= htmlspecialchars($transfert['receiver_name'] ?? 'Inconnu') ?></strong>
                                 <?php endif; ?>
                             </td>
 
                             <?php if($transfert['type'] == 'deposit'): ?>
-                                <td class="amount amt-pos"> + <?= number_format($transfert['amount'], 2) ?> DH</td>
+                                <td class="amount amt-pos">+ <?= number_format($transfert['amount'], 2, ',', ' ') ?> DH</td>
                             <?php else: ?>
-                                <td class="amount amt-neg"> - <?= number_format($transfert['amount'], 2) ?> DH</td>
+                                <td class="amount amt-neg">- <?= number_format($transfert['amount'], 2, ',', ' ') ?> DH</td>
                             <?php endif; ?>
 
                             <td><span class="status-pill status-ok"><?= htmlspecialchars($transfert['status']) ?></span></td>
-                            <td><button class="btn-view" style="padding: 5px 10px;"><i class="fas fa-file-alt"></i></button></td>
                         </tr>
                         <?php endforeach; ?>
                     <?php else: ?>
                         <tr>
-                            <td colspan="6" style="text-align: center; padding: 30px; color: var(--text-muted);">
+                            <td colspan="6" style="text-align: center; padding: 40px; color: var(--text-muted);">
+                                <i class="fas fa-search" style="font-size: 24px; margin-bottom: 10px; display: block; color: var(--text-muted);"></i>
                                 Aucune transaction trouvée pour ces critères.
                             </td>
                         </tr>
@@ -303,26 +326,23 @@ $transferts = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
         function updateButtonUI(isDark) {
             if (isDark) {
+                body.classList.add('dark');
                 darkIcon.className = "fas fa-sun";
                 darkText.textContent = "Light Mode";
             } else {
+                body.classList.remove('dark');
                 darkIcon.className = "fas fa-moon";
                 darkText.textContent = "Dark Mode";
             }
         }
 
         darkBtn.addEventListener('click', () => {
-            body.classList.toggle('dark');
-            const isDark = body.classList.contains('dark');
-            
-            if (isDark) {
-                localStorage.setItem('theme', 'dark');
-            } else {
-                localStorage.setItem('theme', 'light');
-            }
+            const isDark = body.classList.toggle('dark');
+            localStorage.setItem('theme', isDark ? 'dark' : 'light');
             updateButtonUI(isDark);
         });
 
+        // Appliquer l'état sauvegardé directement au chargement initial
         if (localStorage.getItem('theme') === 'dark') {
             updateButtonUI(true);
         }
