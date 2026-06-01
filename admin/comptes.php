@@ -48,20 +48,23 @@ if($_SERVER['REQUEST_METHOD'] == 'GET'){
             --white: #ffffff;
             --border-color: #e2e8f0;
             --success: #22c55e;
+            --danger: #ef4444;
             --warning: #f59e0b;
             --table-header-bg: #f1f5f9;
-            --btn-action-bg: #f1f5f9;
+            --input-bg: #ffffff;
+            --btn-action-bg: #cbd5e1;
         }
 
         body.dark {
             --primary-color: #3b82f6;
             --bg-color: #0f172a;
-            --sidebar-color: #020617;
+            --sidebar-color: #0f172a;
             --text-main: #f8fafc;
             --text-muted: #94a3b8;
             --white: #1e293b;
             --border-color: #334155;
             --table-header-bg: #1e293b;
+            --input-bg: #0f172a;
             --btn-action-bg: #334155;
         }
 
@@ -75,7 +78,7 @@ if($_SERVER['REQUEST_METHOD'] == 'GET'){
             transition: background-color 0.3s, color 0.3s;
         }
 
-        h1, h2, h3, p, span, th, td { transition: color 0.3s; }
+        h1, p, span, th, td, table, input, select { transition: color 0.3s, background-color 0.3s, border-color 0.3s; }
 
         /* SIDEBAR UNIFORMISÉE */
         .sidebar {
@@ -84,6 +87,8 @@ if($_SERVER['REQUEST_METHOD'] == 'GET'){
             left: 0; top: 0;
             display: flex;
             flex-direction: column;
+            justify-content: space-between;
+            border-right: 1px solid var(--border-color);
             transition: background-color 0.3s;
         }
         
@@ -101,62 +106,67 @@ if($_SERVER['REQUEST_METHOD'] == 'GET'){
         }
         .menu-link:hover, .menu-link.active { background-color: var(--primary-color); color: white; }
 
-        .logout-box {
-            margin-top: auto;  
-            border-top: 1px solid rgba(255, 255, 255, 0.1);
-            padding-top: 20px;
-        }
+        .dark-mode-btn { background: none; border: none; color: #94a3b8; padding: 12px 15px; text-align: left; font-size: 16px; cursor: pointer; display: flex; align-items: center; gap: 15px; border-radius: 8px; transition: 0.3s; width: 100%; margin-top: auto; }
+        .dark-mode-btn:hover { background-color: #334155; color: white; }
 
+        .logout-box {
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            padding-top: 15px;
+            margin-top: 15px;
+        }
         .logout-link { color: #ef4444 !important; }
         .logout-link:hover { background-color: rgba(239, 68, 68, 0.1) !important; color: #f87171 !important; }
 
         /* CONTENU MAIN */
         .main-wrapper { margin-left: 260px; padding: 40px; width: calc(100% - 260px); }
-        
+        .header-flex { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+
         .table-container {
-            background: var(--white); padding: 20px; border-radius: 12px;
+            background: var(--white); padding: 25px; border-radius: 12px;
             border: 1px solid var(--border-color); box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
-            transition: background-color 0.3s, border-color 0.3s;
         }
 
-        .filter-row form { display: flex; gap: 15px; margin-bottom: 20px; width: 100%; }
-
-        .input-search {
-            flex: 1; padding: 10px; border: 1px solid var(--border-color); border-radius: 8px;
-            background: var(--white); color: var(--text-main); transition: background-color 0.3s, border-color 0.3s;
+        /* BARRE DE RECHERCHE */
+        .filter-bar form { display: flex; gap: 15px; margin-bottom: 25px; width: 100%; align-items: center; }
+        .filter-bar input {
+            padding: 10px 14px; border: 1px solid var(--border-color); border-radius: 8px; font-size: 14px;
+            background-color: var(--input-bg); color: var(--text-main); outline: none;
         }
+        .filter-bar input:focus { border-color: var(--primary-color); }
 
-        table { width: 100%; border-collapse: collapse; }
-        table th { text-align: left; padding: 15px; background: var(--table-header-bg); color: var(--text-muted); font-size: 12px; text-transform: uppercase; transition: background-color 0.3s; }
-        table td { padding: 15px; border-bottom: 1px solid var(--border-color); font-size: 14px; color: var(--text-main); }
-
-        .rib font-family: 'Courier New', Courier, monospace; font-weight: 600; color: var(--text-main); }
-        .balance { font-weight: 700; color: var(--primary-color); }
-
-        .actions-btns { display: flex; gap: 10px; }
-        .btn-action { border: none; background: var(--btn-action-bg); padding: 8px; border-radius: 6px; cursor: pointer; transition: 0.2s; color: var(--text-main); }
-        .btn-action:hover { background: var(--primary-color); color: white !important; }
+        /* DESIGN DU TABLEAU */
+        table { width: 100%; border-collapse: collapse; text-align: left; margin-top: 10px; }
+        table th { padding: 16px 20px; background: var(--table-header-bg); color: var(--text-muted); font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+        table td { padding: 16px 20px; border-bottom: 1px solid var(--border-color); font-size: 14px; color: var(--text-main); vertical-align: middle; }
         
-        .btn-add {
-            background-color: #007bff; color: #ffffff; padding: 10px 20px;        
-            font-size: 16px; font-weight: bold; border-radius: 5px;       
-            transition: background-color 0.3s ease, transform 0.1s ease;  
-            display: inline-flex; align-items: center;
-        }
-         
-        .btn-add:hover { background-color: #0056b3; }
-        .btn-add:focus { outline: none; box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.5); }
-        .btn-add:active { transform: scale(0.98); }
-        .btn-add i { margin-right: 8px; }
+        table tr:hover td { background-color: rgba(0, 0, 0, 0.015); }
+        body.dark table tr:hover td { background-color: rgba(255, 255, 255, 0.015); }
 
-        .status-badge { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 50px; font-size: 12px; font-weight: 600; text-transform: capitalize; }
+        .rib { font-family: 'Courier New', Courier, monospace; font-weight: 600; color: var(--text-main); }
+        .balance { font-weight: 700; color: var(--primary-color); white-space: nowrap; }
+
+        /* BADGES STATUS */
+        .status-badge { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 50px; font-size: 12px; font-weight: 600; text-transform: capitalize; }
         .status-active { background-color: #dcfce7; color: #15803d; }
         .status-blocked { background-color: #fee2e2; color: #b91c1c; }
         
         body.dark .status-active { background-color: #064e3b; color: #6ee7b7; }
         body.dark .status-blocked { background-color: #7f1d1d; color: #fca5a5; }
+        .font-xs { font-size: 8px; }
 
-        .font-xs { font-size: 7px; }
+        /* BOUTONS ACTIONS */
+        .btn-view { display: inline-flex; align-items: center; gap: 8px; border: none; background: var(--primary-color); color: white; padding: 10px 18px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 14px; text-decoration: none; transition: 0.2s; }
+        .btn-view:hover { opacity: 0.9; transform: translateY(-1px); }
+        
+        .actions-btns { display: flex; gap: 10px; }
+        .btn-action { display: inline-flex; align-items: center; justify-content: center; border: none; background: var(--btn-action-bg); width: 34px; height: 34px; border-radius: 6px; cursor: pointer; color: var(--text-main); transition: 0.2s; text-decoration: none; font-size: 14px; }
+        .btn-action:hover { background: #cbd5e1; color: #0f172a; }
+        body.dark .btn-action:hover { background: #475569; color: #ffffff; }
+
+        .btn-chart { color: #22c55e; }
+        .btn-chart:hover { background: rgba(34, 197, 94, 0.1) !important; color: #22c55e !important; }
+        .btn-delete { color: var(--danger); }
+        .btn-delete:hover { background: rgba(239, 68, 68, 0.1) !important; color: var(--danger) !important; }
     </style>
 </head>
 <body id="body">
@@ -167,79 +177,104 @@ if($_SERVER['REQUEST_METHOD'] == 'GET'){
     </script>
 
     <aside class="sidebar">
-        <div class="logo"><i class="fas fa-university"></i> MyBank</div>
-        <button id="darkBtn" class="menu-link">
-            <i class="fas fa-moon" id="darkIcon"></i> <span id="darkText">Dark Mode</span>
-        </button>
-        <nav style="display: flex; flex-direction: column; height: 100%;">
-            <a href="dashboard.php" class="menu-link"><i class="fas fa-home"></i> Dashboard</a>
-            <a href="clients.php" class="menu-link"><i class="fas fa-users"></i> Clients</a>
-            <a href="comptes.php" class="menu-link active"><i class="fas fa-wallet"></i> Comptes</a>
-            <a href="transactions.php" class="menu-link"><i class="fas fa-exchange-alt"></i> Transactions</a>
-            <a href="parametre.php" class="menu-link"><i class="fas fa-cog"></i> Paramètres</a>
+        <div>
+            <div class="logo"><i class="fas fa-university"></i> MyBank</div>
+            <nav style="display: flex; flex-direction: column;">
+                <a href="dashboard.php" class="menu-link"><i class="fas fa-home"></i> Dashboard</a>
+                <a href="clients.php" class="menu-link"><i class="fas fa-users"></i> Clients</a>
+                <a href="comptes.php" class="menu-link active"><i class="fas fa-wallet"></i> Comptes</a>
+                <a href="transactions.php" class="menu-link"><i class="fas fa-exchange-alt"></i> Transactions</a>
+                <a href="parametre.php" class="menu-link"><i class="fas fa-cog"></i> Paramètres</a>
+            </nav>
+        </div>
+        
+        <div>
+            <button class="dark-mode-btn" id="darkBtn">
+                <i class="fas fa-moon" id="darkIcon"></i> <span id="darkText">Dark Mode</span>
+            </button>
             <div class="logout-box">
                 <a href="../login.php" class="menu-link logout-link">
                     <i class="fas fa-sign-out-alt"></i> Logout
                 </a>
             </div>
-        </nav>
+        </div>
     </aside>
-    
+
     <main class="main-wrapper">
+        <div class="header-flex">
+            <h1>Gestion des Comptes</h1>
+        </div>
+
         <div class="table-container">
-            <div class="filter-row">
+            <div class="filter-bar">
                 <form action="" method="GET">
-                    <input type="text" name="filter" class="input-search" placeholder="Rechercher par RIB ou Nom du client..." value="<?= htmlspecialchars($acc) ?>">
-                    <button type="submit" class="btn-add" style="border: none; cursor: pointer;">
+                    <input type="text" name="filter" placeholder="Rechercher par RIB ou Nom du client..." style="flex: 2;" value="<?= htmlspecialchars($acc) ?>">
+                    
+                    <button type="submit" class="btn-view">
                         <i class="fas fa-search"></i> Filtrer
                     </button>
+                    
+                    <?php if($acc !== ''): ?>
+                        <a href="comptes.php" class="btn-action" title="Effacer la recherche" style="width: auto; padding: 0 15px; font-size: 13px; font-weight: 500; height: 40px; align-items: center;"><i class="fas fa-times" style="margin-right: 5px;"></i> Effacer</a>
+                    <?php endif; ?>
                 </form>
             </div>
             
             <table>
                 <thead>
                     <tr>
-                        <th>RIB / Numéro</th>
-                        <th>Client</th>
-                        <th>Solde</th>
-                        <th>Status</th>
-                        <th>Date Ouverture</th>
-                        <th>Actions</th>
+                        <th style="width: 25%;">RIB / Numéro</th>
+                        <th style="width: 25%;">Client</th>
+                        <th style="width: 15%;">Solde</th>
+                        <th style="width: 15%;">Status</th>
+                        <th style="width: 10%;">Date Ouverture</th>
+                        <th style="width: 10%; text-align: center;">Actions</th>
                     </tr>
                 </thead>
                 <tbody>
-                    <?php foreach($accounts as $account): ?>
-                    <tr>
-                        <td class="rib"><?=$account["account_number"]?></td>
-                        <td><strong><?=$account["name"]?></strong></td>
-                        <td class="balance"><?=$account["balance"]?> DH</td>
-                        <td>
-                            <?php if (strtolower(trim($account['status'] ?? 'Active')) == 'blocked'): ?>
-                                <span class="status-badge status-blocked">
-                                    <i class="fas fa-circle font-xs"></i> Bloqué
-                                </span>
-                            <?php else: ?>
-                                <span class="status-badge status-active">
-                                    <i class="fas fa-circle font-xs"></i> Actif
-                                </span>
-                            <?php endif; ?>
-                        </td>
-                        <td><?=$account["created_at"]?></td>
-                        <td class="actions-btns">
-                            <a href="historique.php?account_id=<?= $account['id']?>&name=<?=$account["name"]?>" class="btn-action" title="Voir historique">
-                                <i class="fas fa-eye"></i>
-                            </a>
+                    <?php if (count($accounts) > 0): ?>
+                        <?php foreach($accounts as $account): ?>
+                        <tr>
+                            <td class="rib"><code><?=$account["account_number"]?></code></td>
+                            <td><strong><?=$account["name"]?></strong></td>
+                            <td><span class="balance"><?= number_format($account['balance'], 2, ',', ' ') ?> DH</span></td>
+                            <td>
+                                <?php if (strtolower(trim($account['status'] ?? 'Active')) == 'blocked'): ?>
+                                    <span class="status-badge status-blocked">
+                                        <i class="fas fa-circle font-xs"></i> Bloqué
+                                    </span>
+                                <?php else: ?>
+                                    <span class="status-badge status-active">
+                                        <i class="fas fa-circle font-xs"></i> Actif
+                                    </span>
+                                <?php endif; ?>
+                            </td>
+                            <td style="color: var(--text-muted); font-size: 13px;"><?=$account["created_at"]?></td>
+                            <td>
+                                <div class="actions-btns" style="justify-content: center;">
+                                    <a href="historique.php?account_id=<?= $account['id']?>&name=<?=urlencode($account["name"])?>" class="btn-action" title="Voir historique">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
 
-                            <a href="statistiques.php?id=<?= $account['id'] ?>" class="btn-action" style="color: #5eff00f1;" title="Statistiques">
-                                <i class="fas fa-chart-bar"></i>
-                            </a>
-                             
-                            <a href="block.php?account_id=<?=$account['id']?>&search=<?= urlencode($acc) ?>" class="btn-action" style="color: #ef4444;" title="Bloquer">
-                                <i class="fas fa-ban"></i>
-                            </a>
-                        </td>
-                    </tr>
-                    <?php endforeach; ?>
+                                    <a href="statistiques.php?id=<?= $account['id'] ?>" class="btn-action btn-chart" title="Statistiques">
+                                        <i class="fas fa-chart-bar"></i>
+                                    </a>
+                                     
+                                    <a href="block.php?account_id=<?=$account['id']?>&search=<?= urlencode($acc) ?>" class="btn-action btn-delete" title="Bloquer">
+                                        <i class="fas fa-ban"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        <?php endforeach; ?>
+                    <?php else: ?>
+                        <tr>
+                            <td colspan="6" style="text-align: center; padding: 40px; color: var(--text-muted);">
+                                <i class="fas fa-wallet" style="font-size: 24px; margin-bottom: 10px; display: block; color: var(--text-muted);"></i>
+                                Aucun compte trouvé.
+                            </td>
+                        </tr>
+                    <?php endif; ?>
                 </tbody>
             </table>
         </div>
@@ -253,23 +288,19 @@ if($_SERVER['REQUEST_METHOD'] == 'GET'){
 
         function updateButtonUI(isDark) {
             if (isDark) {
+                body.classList.add('dark');
                 darkIcon.className = "fas fa-sun";
                 darkText.textContent = "Light Mode";
             } else {
+                body.classList.remove('dark');
                 darkIcon.className = "fas fa-moon";
                 darkText.textContent = "Dark Mode";
             }
         }
 
         darkBtn.addEventListener('click', () => {
-            body.classList.toggle('dark');
-            const isDark = body.classList.contains('dark');
-            
-            if (isDark) {
-                localStorage.setItem('theme', 'dark');
-            } else {
-                localStorage.setItem('theme', 'light');
-            }
+            const isDark = body.classList.toggle('dark');
+            localStorage.setItem('theme', isDark ? 'dark' : 'light');
             updateButtonUI(isDark);
         });
 
