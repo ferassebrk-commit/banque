@@ -71,16 +71,25 @@ while($row = $stmt->fetch(PDO::FETCH_ASSOC)){
             --text-muted: #64748b;
             --white: #ffffff;
             --border-color: #e2e8f0;
+            --success: #22c55e;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --table-header-bg: #f1f5f9;
+            --input-bg: #ffffff;
+            --btn-action-bg: #cbd5e1;
         }
 
         body.dark {
             --primary-color: #3b82f6;
             --bg-color: #0f172a;
-            --sidebar-color: #020617;
+            --sidebar-color: #0f172a;
             --text-main: #f8fafc;
             --text-muted: #94a3b8;
             --white: #1e293b;
             --border-color: #334155;
+            --table-header-bg: #1e293b;
+            --input-bg: #0f172a;
+            --btn-action-bg: #334155;
         }
 
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
@@ -93,6 +102,8 @@ while($row = $stmt->fetch(PDO::FETCH_ASSOC)){
             transition: background-color 0.3s, color 0.3s;
         }
 
+        h1, h2, h3, p, span, th, td, table { transition: color 0.3s, background-color 0.3s, border-color 0.3s; }
+
         /* SIDEBAR UNIFORMISÉE */
         .sidebar {
             width: 260px; height: 100vh; background-color: var(--sidebar-color);
@@ -100,6 +111,8 @@ while($row = $stmt->fetch(PDO::FETCH_ASSOC)){
             left: 0; top: 0;
             display: flex;
             flex-direction: column;
+            justify-content: space-between;
+            border-right: 1px solid var(--border-color);
             transition: background-color 0.3s;
         }
         
@@ -117,51 +130,61 @@ while($row = $stmt->fetch(PDO::FETCH_ASSOC)){
         }
         .menu-link:hover, .menu-link.active { background-color: var(--primary-color); color: white; }
 
-        .main-wrapper { margin-left: 260px; padding: 40px; width: calc(100% - 260px); }
-        
-        .logout-box {
-            margin-top: auto;  
-            border-top: 1px solid rgba(255, 255, 255, 0.1);
-            padding-top: 20px;
-        }
+        .dark-mode-btn { background: none; border: none; color: #94a3b8; padding: 12px 15px; text-align: left; font-size: 16px; cursor: pointer; display: flex; align-items: center; gap: 15px; border-radius: 8px; transition: 0.3s; width: 100%; margin-top: auto; }
+        .dark-mode-btn:hover { background-color: #334155; color: white; }
 
+        .logout-box {
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            padding-top: 15px;
+            margin-top: 15px;
+        }
         .logout-link { color: #ef4444 !important; }
         .logout-link:hover { background-color: rgba(239, 68, 68, 0.1) !important; color: #f87171 !important; }
 
+        /* CONTENU MAIN */
+        .main-wrapper { margin-left: 260px; padding: 40px; width: calc(100% - 260px); }
+        
         header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 32px; }
         header h1 { color: var(--text-main); }
         
         .admin-badge {
             background: var(--white); color: var(--text-main);
             padding: 8px 16px; border-radius: 50px; border: 1px solid var(--border-color);
-            transition: background-color 0.3s, border-color 0.3s;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
         }
 
+        /* GRILLE DE STATISTIQUES */
         .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px; margin-bottom: 32px; }
         
         .stat-card { 
             background: var(--white); padding: 24px; border-radius: 16px; 
-            border: 1px solid var(--border-color); box-shadow: 0 1px 3px rgba(0,0,0,0.05);
-            transition: background-color 0.3s, border-color 0.3s;
+            border: 1px solid var(--border-color); box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
         }
-        .stat-card h3 { font-size: 14px; color: var(--text-muted); margin-bottom: 8px; }
-        .stat-card .amount { font-size: 28px; color: #16a34a; font-weight: 700; }
+        .stat-card h3 { font-size: 13px; color: var(--text-muted); margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.5px; }
+        .stat-card .amount { font-size: 28px; color: var(--text-main); font-weight: 700; }
+        .stat-card:first-child .amount { color: var(--success); }
 
+        /* GRILLE DE CONTENU INTERNE */
         .content-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 24px; }
-      
         @media (max-width: 1100px) { .content-grid { grid-template-columns: 1fr; } }
 
         .card-section { 
-            background: var(--white); padding: 24px; border-radius: 16px; border: 1px solid var(--border-color);
-            transition: background-color 0.3s, border-color 0.3s;
+            background: var(--white); padding: 25px; border-radius: 16px; border: 1px solid var(--border-color);
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
         }
-        .card-section h2 { color: var(--text-main); margin-bottom: 15px; }
+        .card-section h2 { color: var(--text-main); margin-bottom: 20px; font-size: 18px; font-weight: 600; }
         
-        table { width: 100%; border-collapse: collapse; }
-        th { text-align: left; padding: 12px; font-size: 12px; color: var(--text-muted); border-bottom: 1px solid var(--border-color); }
-        td { padding: 16px 12px; border-bottom: 1px solid var(--border-color); font-size: 14px; color: var(--text-main); }
+        /* TABLEAU */
+        table { width: 100%; border-collapse: collapse; text-align: left; }
+        table th { padding: 14px 16px; background: var(--table-header-bg); color: var(--text-muted); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+        table td { padding: 14px 16px; border-bottom: 1px solid var(--border-color); font-size: 14px; color: var(--text-main); vertical-align: middle; }
+        table tr:hover td { background-color: rgba(0, 0, 0, 0.015); }
+        body.dark table tr:hover td { background-color: rgba(255, 255, 255, 0.015); }
         
-        .status { padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; background: #dcfce7; color: #15803d; }
+        /* STATUS ET BADGES */
+        .status-badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 50px; font-size: 12px; font-weight: 600; text-transform: capitalize; background-color: #dcfce7; color: #15803d; }
+        body.dark .status-badge { background-color: #064e3b; color: #6ee7b7; }
+        .font-xs { font-size: 8px; }
         
         .chart-box { position: relative; height: 300px; width: 100%; }
     </style>
@@ -174,22 +197,27 @@ while($row = $stmt->fetch(PDO::FETCH_ASSOC)){
     </script>
 
     <aside class="sidebar">
-        <div class="logo"><i class="fas fa-university"></i> MyBank</div>
-        <button id="darkBtn" class="menu-link">
-            <i class="fas fa-moon" id="darkIcon"></i> <span id="darkText">Dark Mode</span>
-        </button>
-        <nav style="display: flex; flex-direction: column; height: 100%;">
-            <a href="dashboard.php" class="menu-link active"><i class="fas fa-home"></i> Dashboard</a>
-            <a href="clients.php" class="menu-link"><i class="fas fa-users"></i> Clients</a>
-            <a href="comptes.php" class="menu-link"><i class="fas fa-wallet"></i> Comptes</a>
-            <a href="transactions.php" class="menu-link"><i class="fas fa-exchange-alt"></i> Transactions</a>
-            <a href="parametre.php" class="menu-link"><i class="fas fa-cog"></i> Paramètres</a>
+        <div>
+            <div class="logo"><i class="fas fa-university"></i> MyBank</div>
+            <nav style="display: flex; flex-direction: column;">
+                <a href="dashboard.php" class="menu-link active"><i class="fas fa-home"></i> Dashboard</a>
+                <a href="clients.php" class="menu-link"><i class="fas fa-users"></i> Clients</a>
+                <a href="comptes.php" class="menu-link"><i class="fas fa-wallet"></i> Comptes</a>
+                <a href="transactions.php" class="menu-link"><i class="fas fa-exchange-alt"></i> Transactions</a>
+                <a href="parametre.php" class="menu-link"><i class="fas fa-cog"></i> Paramètres</a>
+            </nav>
+        </div>
+        
+        <div>
+            <button class="dark-mode-btn" id="darkBtn">
+                <i class="fas fa-moon" id="darkIcon"></i> <span id="darkText">Dark Mode</span>
+            </button>
             <div class="logout-box">
                 <a href="../login.php" class="menu-link logout-link">
                     <i class="fas fa-sign-out-alt"></i> Logout
                 </a>
             </div>
-        </nav>
+        </div>
     </aside>
 
     <main class="main-wrapper">
@@ -203,11 +231,11 @@ while($row = $stmt->fetch(PDO::FETCH_ASSOC)){
         <div class="stats-grid">
             <div class="stat-card">
                 <h3>Solde Total</h3>
-                <div class="amount"><?= number_format($total_banque, 2) ?> DH</div>
+                <div class="amount"><?= number_format($total_banque, 2, ',', ' ') ?> DH</div>
             </div>
             <div class="stat-card">
                 <h3>Nouveaux Clients</h3>
-                <div class="amount"><?= $user_mois ?> <small style="color: var(--text-muted); font-weight:lighter; font-size: 16px;"> ce mois-ci</small></div>
+                <div class="amount"><?= $user_mois ?> <small style="color: var(--text-muted); font-weight: 400; font-size: 14px;">ce mois-ci</small></div>
             </div>
             <div class="stat-card">
                 <h3>Taux d'activité</h3>
@@ -219,23 +247,42 @@ while($row = $stmt->fetch(PDO::FETCH_ASSOC)){
             <section class="card-section">
                 <h2>Transactions Récentes</h2>
                 <table>
-                    <thead><tr><th>Client</th><th>Type</th><th>Montant</th><th>Statut</th></tr></thead>
-                    <tbody>
-                        <?php foreach($transactions as $tr): ?>
+                    <thead>
                         <tr>
-                            <td><?= htmlspecialchars($tr['sender_name']) ?></td>
-                            <td><?= ucfirst(htmlspecialchars($tr['type'])) ?></td>
-                            <td><?= number_format($tr['amount'], 2) ?> DH</td>
-                            <td><span class="status"><?= htmlspecialchars($tr['status']) ?></span></td>
+                            <th>Client</th>
+                            <th>Type</th>
+                            <th>Montant</th>
+                            <th>Statut</th>
                         </tr>
-                        <?php endforeach; ?>
+                    </thead>
+                    <tbody>
+                        <?php if(count($transactions) > 0): ?>
+                            <?php foreach($transactions as $tr): ?>
+                            <tr>
+                                <td><strong><?= htmlspecialchars($tr['sender_name']) ?></strong></td>
+                                <td style="color: var(--text-muted);"><?= ucfirst(htmlspecialchars($tr['type'])) ?></td>
+                                <td style="font-weight: 600; white-space: nowrap;"><?= number_format($tr['amount'], 2, ',', ' ') ?> DH</td>
+                                <td>
+                                    <span class="status-badge">
+                                        <i class="fas fa-circle font-xs" style="font-size: 7px;"></i> <?= htmlspecialchars($tr['status']) ?>
+                                    </span>
+                                </td>
+                            </tr>
+                            <?php endforeach; ?>
+                        <?php else: ?>
+                            <tr>
+                                <td colspan="4" style="text-align: center; padding: 30px; color: var(--text-muted);">Aucune transaction récente.</td>
+                            </tr>
+                        <?php endif; ?>
                     </tbody>
                 </table>
             </section>
 
             <section class="card-section">
                 <h2>Analyse des Flux</h2>
-                <div class="chart-box"><canvas id="myBankChart"></canvas></div>
+                <div class="chart-box">
+                    <canvas id="myBankChart"></canvas>
+                </div>
             </section>
         </div>
     </main>
@@ -246,12 +293,12 @@ while($row = $stmt->fetch(PDO::FETCH_ASSOC)){
         new Chart(ctx, {
             type: 'bar',
             data: {
-                labels: ['Transfers', 'Deposits', 'Withdrawals'],
+                labels: ['Virements', 'Dépôts', 'Retraits'],
                 datasets: [{
                     label: 'Nombre de transactions',
                     data: counts,
                     backgroundColor: ['#2563eb', '#22c55e', '#ef4444'],
-                    borderRadius: 8
+                    borderRadius: 6
                 }]
             },
             options: {
@@ -261,10 +308,13 @@ while($row = $stmt->fetch(PDO::FETCH_ASSOC)){
                 scales: { 
                     y: { 
                         beginAtZero: true,
-                        ticks: { stepSize: 1 },
+                        ticks: { stepSize: 1, color: '#64748b' },
                         grid: { display: false }
                     },
-                    x: { grid: { display: false } }
+                    x: { 
+                        ticks: { color: '#64748b' },
+                        grid: { display: false } 
+                    }
                 }
             }
         });
@@ -278,28 +328,23 @@ while($row = $stmt->fetch(PDO::FETCH_ASSOC)){
 
         function updateButtonUI(isDark) {
             if (isDark) {
+                body.classList.add('dark');
                 darkIcon.className = "fas fa-sun";
                 darkText.textContent = "Light Mode";
             } else {
+                body.classList.remove('dark');
                 darkIcon.className = "fas fa-moon";
                 darkText.textContent = "Dark Mode";
             }
         }
 
         darkBtn.addEventListener('click', () => {
-            body.classList.toggle('dark');
-            const isDark = body.classList.contains('dark');
-            
-            if (isDark) {
-                localStorage.setItem('theme', 'dark');
-            } else {
-                localStorage.setItem('theme', 'light');
-            }
+            const isDark = body.classList.toggle('dark');
+            localStorage.setItem('theme', isDark ? 'dark' : 'light');
             updateButtonUI(isDark);
         });
 
         if (localStorage.getItem('theme') === 'dark') {
-            body.classList.add('dark');
             updateButtonUI(true);
         }
     </script>
