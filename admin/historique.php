@@ -41,7 +41,6 @@ if (isset($_GET['account_id']) && intval($_GET['account_id']) > 0) {
         $transferts = $stmt->fetchAll(PDO::FETCH_ASSOC);
         
         foreach($transferts as $t) {
-            // Correction : 'withdraw' au lieu de 'withdrawal' pour correspondre à votre BDD
             if ($t['type'] == 'deposit') {
                 $total_entree += $t['amount'];
             } elseif ($t['type'] == 'withdraw') {
@@ -67,7 +66,7 @@ if (isset($_GET['account_id']) && intval($_GET['account_id']) > 0) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>MyBank - Historique du Compte</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="icon" href="../icon's/icon_Banque.png">
     
@@ -82,16 +81,18 @@ if (isset($_GET['account_id']) && intval($_GET['account_id']) > 0) {
             --border-color: #e2e8f0;
             --success: #22c55e;
             --danger: #ef4444;
+            --table-header-bg: #f1f5f9;
         }
 
-        /* Mode Sombre - Alignée avec vos pages clients/comptes */
         body.dark {
+            --primary-color: #3b82f6;
             --bg-color: #0f172a;
+            --sidebar-color: #0f172a;
             --text-main: #f8fafc;
             --text-muted: #94a3b8;
             --white: #1e293b;
             --border-color: #334155;
-            --sidebar-color: #0f172a;
+            --table-header-bg: #1e293b;
         }
 
         * {
@@ -100,14 +101,18 @@ if (isset($_GET['account_id']) && intval($_GET['account_id']) > 0) {
             box-sizing: border-box;
             font-family: 'Inter', sans-serif;
         }
+        
         body {
             background-color: var(--bg-color);
             color: var(--text-main);
             display: flex;
-            transition: background 0.3s, color 0.3s;
+            min-height: 100vh;
+            transition: background-color 0.3s, color 0.3s;
         }
 
-        /* Styles Barre de navigation latérale */
+        h1, h2, p, span, table, th, td, .menu-link { transition: color 0.3s, background-color 0.3s, border-color 0.3s; }
+
+        /* SIDEBAR UNIFORMISÉE */
         .sidebar { 
             width: 260px; 
             height: 100vh; 
@@ -121,30 +126,49 @@ if (isset($_GET['account_id']) && intval($_GET['account_id']) > 0) {
             justify-content: space-between; 
         }
         .logo { font-size: 24px; font-weight: 700; margin-bottom: 40px; color: #3b82f6; display: flex; align-items: center; gap: 10px; }
-        .menu-link { display: flex; align-items: center; gap: 15px; color: #94a3b8; text-decoration: none; padding: 12px 15px; border-radius: 8px; transition: 0.3s; margin-bottom: 10px; }
+        
+        .menu-link { 
+            display: flex; align-items: center; gap: 15px; color: #94a3b8; 
+            text-decoration: none; padding: 12px 15px; border-radius: 8px; transition: 0.3s; margin-bottom: 10px; 
+            background: transparent; border: none; width: 100%; cursor: pointer; text-align: left; font-size: 14px;
+        }
         .menu-link:hover, .menu-link.active { background-color: var(--primary-color); color: white; }
         
         .dark-mode-btn { background: none; border: none; color: #94a3b8; padding: 12px 15px; text-align: left; font-size: 16px; cursor: pointer; display: flex; align-items: center; gap: 15px; border-radius: 8px; transition: 0.3s; width: 100%; margin-top: auto; }
         .dark-mode-btn:hover { background-color: #334155; color: white; }
 
-        /* Contenu principal décalé à cause de la sidebar */
+        .logout-box {
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            padding-top: 15px;
+            margin-top: 15px;
+        }
+        .logout-link { color: #ef4444 !important; }
+        .logout-link:hover { background-color: rgba(239, 68, 68, 0.1) !important; color: #f87171 !important; }
+
+        /* CONTENU MAIN */
         .main-content {
             margin-left: 260px;
             width: calc(100% - 260px);
-            padding: 30px;
+            padding: 40px;
         }
         .header-flex {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 30px;
+            margin-bottom: 32px;
         }
         .header-flex h1 {
             font-size: 26px;
             color: var(--text-main);
         }
+        
+        .admin-badge {
+            background: var(--white); color: var(--text-main);
+            padding: 8px 16px; border-radius: 50px; border: 1px solid var(--border-color);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
 
-        /* Section Table & Badges */
+        /* SECTION TABLEAU */
         .table-section {
             background: var(--white);
             border-radius: 12px;
@@ -168,7 +192,7 @@ if (isset($_GET['account_id']) && intval($_GET['account_id']) > 0) {
             font-weight: 600;
         }
         body.dark th {
-            background-color: #1e293b;
+            background-color: var(--table-header-bg);
             border-bottom: 2px solid #334155;
         }
         tr:hover {
@@ -188,23 +212,37 @@ if (isset($_GET['account_id']) && intval($_GET['account_id']) > 0) {
             gap: 5px;
         }
         .badge-in { background-color: #dcfce7; color: #15803d; }
+        body.dark .badge-in { background: rgba(34, 197, 94, 0.15); color: #4ade80; }
+        
         .badge-out { background-color: #fee2e2; color: #b91c1c; }
+        body.dark .badge-out { background: rgba(239, 68, 68, 0.15); color: #f87171; }
+        
         .badge-virement { background-color: #fef3c7; color: #d97706; }
+        body.dark .badge-virement { background: rgba(245, 158, 11, 0.15); color: #fbbf24; }
         
         .amount { font-weight: 600; }
         .amt-pos { color: var(--success); }     
         .amt-neg { color: var(--danger); }     
 
-        .btn-back { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; color: var(--text-main); background: var(--white); border: 1px solid var(--border-color); padding: 10px 16px; border-radius: 8px; font-weight: 600; transition: 0.2s; box-shadow: 0 2px 4px rgba(0,0,0,0.02); }
+        .btn-back { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; color: var(--text-main); background: var(--white); border: 1px solid var(--border-color); padding: 10px 18px; border-radius: 8px; font-weight: 600; transition: 0.2s; box-shadow: 0 2px 4px rgba(0,0,0,0.02); }
         .btn-back:hover { background: #cbd5e1; color: #1e293b; }
+        body.dark .btn-back:hover { background: #334155; color: white; }
     </style>
 </head>
 <body id="body">
 
-    <div class="sidebar">
+    <!-- Script d'anti-flash pour le Dark Mode -->
+    <script>
+        if(localStorage.getItem('theme') === 'dark'){
+            document.getElementById('body').classList.add('dark');
+        }
+    </script>
+
+    <!-- BARRE DE NAVIGATION LATÉRALE HARMONISÉE -->
+    <aside class="sidebar">
         <div>
             <div class="logo"><i class="fas fa-university"></i> MyBank</div>
-            <nav>
+            <nav style="display: flex; flex-direction: column;">
                 <a href="dashboard.php" class="menu-link"><i class="fas fa-home"></i> Dashboard</a>
                 <a href="clients.php" class="menu-link"><i class="fas fa-users"></i> Clients</a>
                 <a href="comptes.php" class="menu-link active"><i class="fas fa-wallet"></i> Comptes</a>
@@ -213,15 +251,28 @@ if (isset($_GET['account_id']) && intval($_GET['account_id']) > 0) {
             </nav>
         </div>
         
-        <button class="dark-mode-btn" id="darkBtn">
-            <i class="fas fa-moon" id="darkIcon"></i> <span id="darkText">Dark Mode</span>
-        </button>
-    </div>
+        <div>
+            <button class="dark-mode-btn" id="darkBtn">
+                <i class="fas fa-moon" id="darkIcon"></i> <span id="darkText">Dark Mode</span>
+            </button>
+            <div class="logout-box">
+                <a href="../login.php" class="menu-link logout-link">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </a>
+            </div>
+        </div>
+    </aside>
 
-    <div class="main-content">
+    <!-- CONTENU PRINCIPAL -->
+    <main class="main-content">
         <div class="header-flex">
-            <h1>Historique du Compte de : <span style="color: #3b82f6; font-weight: 700;"><?= htmlspecialchars($name) ?></span></h1>
-            <a href="comptes.php" class="btn-back"><i class="fas fa-arrow-left"></i> Retour</a>
+            <div style="display: flex; align-items: center; gap: 20px;">
+                <a href="comptes.php" class="btn-back"><i class="fas fa-arrow-left"></i> Retour</a>
+                <h1>Historique du Compte de : <span style="color: #3b82f6; font-weight: 700;"><?= htmlspecialchars($name) ?></span></h1>
+            </div>
+            <div class="admin-badge">
+                <strong><?= htmlspecialchars($_SESSION['username'] ?? 'Admin') ?></strong>
+            </div>
         </div>
      
         <div class="table-section">
@@ -268,8 +319,8 @@ if (isset($_GET['account_id']) && intval($_GET['account_id']) > 0) {
                         <?php endforeach; ?>
                     <?php else: ?>
                         <tr>
-                            <td colspan="6" style="text-align: center; padding: 30px; color: var(--text-muted);">
-                                <i class="fas fa-folder-open" style="font-size: 24px; margin-bottom: 10px; display: block;"></i>
+                            <td colspan="6" style="text-align: center; padding: 40px; color: var(--text-muted);">
+                                <i class="fas fa-folder-open" style="font-size: 28px; margin-bottom: 12px; display: block; color: var(--text-muted);"></i>
                                 Aucune transaction trouvée pour ce compte.
                             </td>
                         </tr>
@@ -277,7 +328,7 @@ if (isset($_GET['account_id']) && intval($_GET['account_id']) > 0) {
                 </tbody>
             </table>
         </div>
-    </div>
+    </main>
 
     <script>
         const darkBtn = document.getElementById('darkBtn');
@@ -298,18 +349,11 @@ if (isset($_GET['account_id']) && intval($_GET['account_id']) > 0) {
         }
 
         darkBtn.addEventListener('click', () => {
-            body.classList.toggle('dark');
-            const isDark = body.classList.contains('dark');
-            
-            if (isDark) {
-                localStorage.setItem('theme', 'dark');
-            } else {
-                localStorage.setItem('theme', 'light');
-            }
+            const isDark = body.classList.toggle('dark');
+            localStorage.setItem('theme', isDark ? 'dark' : 'light');
             updateButtonUI(isDark);
         });
 
-        // Appliquer directement l'état sauvegardé au chargement initial de la page
         if (localStorage.getItem('theme') === 'dark') {
             updateButtonUI(true);
         }
