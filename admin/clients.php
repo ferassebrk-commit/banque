@@ -40,6 +40,7 @@ $clients = $stmt->fetchAll(PDO::FETCH_ASSOC);
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="icon" href="../icon's/icon_Banque.png">
+    
     <style>
         :root {
             --primary-color: #2563eb;
@@ -49,20 +50,25 @@ $clients = $stmt->fetchAll(PDO::FETCH_ASSOC);
             --text-muted: #64748b;
             --white: #ffffff;
             --border-color: #e2e8f0;
-            --danger: #ef4444;
             --success: #22c55e;
+            --danger: #ef4444;
+            --warning: #f59e0b;
             --table-header-bg: #f1f5f9;
+            --input-bg: #ffffff;
+            --btn-action-bg: #cbd5e1;
         }
 
         body.dark {
             --primary-color: #3b82f6;
             --bg-color: #0f172a;
-            --sidebar-color: #020617;
+            --sidebar-color: #0f172a;
             --text-main: #f8fafc;
             --text-muted: #94a3b8;
             --white: #1e293b;
             --border-color: #334155;
             --table-header-bg: #1e293b;
+            --input-bg: #0f172a;
+            --btn-action-bg: #334155;
         }
 
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
@@ -75,13 +81,17 @@ $clients = $stmt->fetchAll(PDO::FETCH_ASSOC);
             transition: background-color 0.3s, color 0.3s;
         }
 
-        /* SIDEBAR UNIFORMISÉE */
+        h1, p, span, th, td, table, input, select { transition: color 0.3s, background-color 0.3s, border-color 0.3s; }
+
+        /* SIDEBAR IDENTIQUE A TRANSACTIONS.PHP */
         .sidebar {
             width: 260px; height: 100vh; background-color: var(--sidebar-color);
             color: white; position: fixed; padding: 20px;
             left: 0; top: 0;
             display: flex;
             flex-direction: column;
+            justify-content: space-between;
+            border-right: 1px solid var(--border-color);
             transition: background-color 0.3s;
         }
         
@@ -99,54 +109,62 @@ $clients = $stmt->fetchAll(PDO::FETCH_ASSOC);
         }
         .menu-link:hover, .menu-link.active { background-color: var(--primary-color); color: white; }
 
-        .logout-box {
-            margin-top: auto;  
-            border-top: 1px solid rgba(255, 255, 255, 0.1);
-            padding-top: 20px;
-        }
+        .dark-mode-btn { background: none; border: none; color: #94a3b8; padding: 12px 15px; text-align: left; font-size: 16px; cursor: pointer; display: flex; align-items: center; gap: 15px; border-radius: 8px; transition: 0.3s; width: 100%; margin-top: auto; }
+        .dark-mode-btn:hover { background-color: #334155; color: white; }
 
+        .logout-box {
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            padding-top: 15px;
+            margin-top: 15px;
+        }
         .logout-link { color: #ef4444 !important; }
         .logout-link:hover { background-color: rgba(239, 68, 68, 0.1) !important; color: #f87171 !important; }
 
         /* CONTENU MAIN */
         .main-wrapper { margin-left: 260px; padding: 40px; width: calc(100% - 260px); }
-        
-        .header-actions {
-            display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;
-        }
-        
-        .btn-add {
-            background: var(--primary-color); color: white; padding: 10px 20px;
-            border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 14px;
-        }
+        .header-flex { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
 
         .table-container {
-            background: var(--white); padding: 20px; border-radius: 12px;
+            background: var(--white); padding: 25px; border-radius: 12px;
             border: 1px solid var(--border-color); box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
-            transition: background-color 0.3s, border-color 0.3s;
         }
 
-        .search-bar {
-            margin-bottom: 20px; width: 100%; max-width: 300px;
-            padding: 10px; border: 1px solid var(--border-color); border-radius: 8px;
-            background: var(--white); color: var(--text-main);
+        /* BARRE DE RECHERCHE COORDONNÉE */
+        .filter-bar form { display: flex; gap: 15px; margin-bottom: 25px; width: 100%; align-items: center; }
+        .filter-bar input {
+            padding: 10px 14px; border: 1px solid var(--border-color); border-radius: 8px; font-size: 14px;
+            background-color: var(--input-bg); color: var(--text-main); outline: none;
         }
+        .filter-bar input:focus { border-color: var(--primary-color); }
 
-        table { width: 100%; border-collapse: collapse; }
-        table th { text-align: left; padding: 15px; background: var(--table-header-bg); color: var(--text-muted); font-size: 13px; text-transform: uppercase; }
-        table td { padding: 15px; border-bottom: 1px solid var(--border-color); font-size: 14px; color: var(--text-main); }
+        /* DESIGN DU TABLEAU */
+        table { width: 100%; border-collapse: collapse; text-align: left; margin-top: 10px; }
+        table th { padding: 16px 20px; background: var(--table-header-bg); color: var(--text-muted); font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+        table td { padding: 16px 20px; border-bottom: 1px solid var(--border-color); font-size: 14px; color: var(--text-main); vertical-align: middle; }
+        
+        table tr:hover td { background-color: rgba(0, 0, 0, 0.015); }
+        body.dark table tr:hover td { background-color: rgba(255, 255, 255, 0.015); }
 
-        .client-info { display: flex; align-items: center; gap: 10px; }
-        .avatar { width: 35px; height: 35px; background: var(--border-color); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; color: var(--text-main); font-size: 12px; }
+        /* ÉLÉMENTS CLIENTS */
+        .client-info { display: flex; align-items: center; gap: 12px; }
+        .avatar { width: 35px; height: 35px; background: var(--table-header-bg); border: 1px solid var(--border-color); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; color: var(--text-main); font-size: 12px; }
 
-        .badge { padding: 4px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; }
+        .badge { padding: 5px 12px; border-radius: 50px; font-size: 13px; font-weight: 700; white-space: nowrap; }
         .badge-active { background: #dcfce7; color: #166534; }
         body.dark .badge-active { background: #064e3b; color: #6ee7b7; }
 
+        /* BOUTONS ACTIONS */
+        .btn-view { display: inline-flex; align-items: center; gap: 8px; border: none; background: var(--primary-color); color: white; padding: 10px 18px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 14px; text-decoration: none; transition: 0.2s; }
+        .btn-view:hover { opacity: 0.9; transform: translateY(-1px); }
+        
         .actions-btns { display: flex; gap: 10px; }
-        .btn-icon { border: none; background: none; cursor: pointer; font-size: 16px; transition: 0.2s; }
+        .btn-action { display: inline-flex; align-items: center; justify-content: center; border: none; background: var(--btn-action-bg); width: 34px; height: 34px; border-radius: 6px; cursor: pointer; color: var(--text-main); transition: 0.2s; text-decoration: none; font-size: 14px; }
+        .btn-action:hover { background: #cbd5e1; color: #0f172a; }
+        body.dark .btn-action:hover { background: #475569; color: #ffffff; }
+        
         .btn-edit { color: var(--primary-color); }
         .btn-delete { color: var(--danger); }
+        .btn-delete:hover { background: rgba(239, 68, 68, 0.1) !important; color: var(--danger) !important; }
     </style>
 </head>
 <body id="body">
@@ -157,52 +175,60 @@ $clients = $stmt->fetchAll(PDO::FETCH_ASSOC);
     </script>
 
     <aside class="sidebar">
-        <div class="logo"><i class="fas fa-university"></i> MyBank</div>
-        <button id="darkBtn" class="menu-link">
-            <i class="fas fa-moon" id="darkIcon"></i> <span id="darkText">Dark Mode</span>
-        </button>
-        <nav style="display: flex; flex-direction: column; height: 100%;">
-            <a href="dashboard.php" class="menu-link"><i class="fas fa-home"></i> Dashboard</a>
-            <a href="clients.php" class="menu-link active"><i class="fas fa-users"></i> Clients</a>
-            <a href="comptes.php" class="menu-link"><i class="fas fa-wallet"></i> Comptes</a>
-            <a href="transactions.php" class="menu-link"><i class="fas fa-exchange-alt"></i> Transactions</a>
-            <a href="parametre.php" class="menu-link"><i class="fas fa-cog"></i> Paramètres</a>
+        <div>
+            <div class="logo"><i class="fas fa-university"></i> MyBank</div>
+            <nav style="display: flex; flex-direction: column;">
+                <a href="dashboard.php" class="menu-link"><i class="fas fa-home"></i> Dashboard</a>
+                <a href="clients.php" class="menu-link active"><i class="fas fa-users"></i> Clients</a>
+                <a href="comptes.php" class="menu-link"><i class="fas fa-wallet"></i> Comptes</a>
+                <a href="transactions.php" class="menu-link"><i class="fas fa-exchange-alt"></i> Transactions</a>
+                <a href="parametre.php" class="menu-link"><i class="fas fa-cog"></i> Paramètres</a>
+            </nav>
+        </div>
+        
+        <div>
+            <button class="dark-mode-btn" id="darkBtn">
+                <i class="fas fa-moon" id="darkIcon"></i> <span id="darkText">Dark Mode</span>
+            </button>
             <div class="logout-box">
                 <a href="../login.php" class="menu-link logout-link">
                     <i class="fas fa-sign-out-alt"></i> Logout
                 </a>
             </div>
-        </nav>
+        </div>
     </aside>
 
     <main class="main-wrapper">
-        <div class="header-actions">
+        <div class="header-flex">
             <h1>Liste des Clients</h1>
-            <a href="ajouter_client.php" class="btn-add"><i class="fas fa-plus"></i> Nouveau Client</a>
+            <a href="ajouter_client.php" class="btn-view">
+                <i class="fas fa-plus"></i> Nouveau Client
+            </a>
         </div>
 
         <div class="table-container">
-            <form action="" method="GET" style="margin-bottom: 20px; display: flex; gap: 10px;">
-                <input type="text" name="query" class="search-bar" 
-                    placeholder="Nom, Email ou N° de compte..." 
-                    value="<?= htmlspecialchars($search) ?>" 
-                    style="margin-bottom: 0;">
-                <button type="submit" class="btn-add" style="border: none; cursor: pointer;">
-                    <i class="fas fa-search"></i> Filtrer
-                </button>
-                <?php if($search !== ''): ?>
-                    <a href="clients.php" class="btn-icon" style="align-self: center; color: var(--danger); text-decoration: none; font-size: 14px;">Effacer</a>
-                <?php endif; ?>
-            </form>
-
+            <div class="filter-bar">
+                <form action="" method="GET">
+                    <input type="text" name="query" placeholder="Rechercher par nom, email ou n° de compte..." style="flex: 2;" value="<?= htmlspecialchars($search) ?>">
+                    
+                    <button type="submit" class="btn-view">
+                        <i class="fas fa-search"></i> Filtrer
+                    </button>
+                    
+                    <?php if($search !== ''): ?>
+                        <a href="clients.php" class="btn-action" title="Effacer la recherche" style="width: auto; padding: 0 15px; font-size: 13px; font-weight: 500; height: 40px; align-items: center;"><i class="fas fa-times" style="margin-right: 5px;"></i> Effacer</a>
+                    <?php endif; ?>
+                </form>
+            </div>
+            
             <table>
                 <thead>
                     <tr>
-                        <th>Client</th>
-                        <th>Numéro du compte</th>
-                        <th>Email</th>
-                        <th>Solde</th>
-                        <th>Actions</th>
+                        <th style="width: 25%;">Client</th>
+                        <th style="width: 20%;">Numéro du compte</th>
+                        <th style="width: 25%;">Email</th>
+                        <th style="width: 20%;">Solde</th>
+                        <th style="width: 10%; text-align: center;">Actions</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -215,21 +241,24 @@ $clients = $stmt->fetchAll(PDO::FETCH_ASSOC);
                             <td>
                                 <div class="client-info">
                                     <div class="avatar"><?= $initials ?></div>
-                                    <span><?= htmlspecialchars($client['name']) ?></span>
+                                    <strong><?= htmlspecialchars($client['name']) ?></strong>
                                 </div>
                             </td>
-                            <td><strong><?= htmlspecialchars($client['account_number']) ?></strong></td>
-                            <td><?= htmlspecialchars($client['email']) ?></td>
-                            <td><span class="badge badge-active"><?= number_format($client['balance'], 2) ?> DH</span></td>
-                            <td class="actions-btns">
-                                <a href="modifier_clients.php?id=<?=$client['id']?>" class="btn-icon btn-edit" title="Modifier"><i class="fas fa-edit"></i></a>
-                                <a href="delete_client.php?id=<?=$client['id']?>" class="btn-icon btn-delete" title="Supprimer"><i class="fas fa-trash"></i></a>
+                            <td><code style="font-size: 13px; font-weight: 600; color: var(--primary-color);"><?= htmlspecialchars($client['account_number']) ?></code></td>
+                            <td style="color: var(--text-muted);"><?= htmlspecialchars($client['email']) ?></td>
+                            <td><span class="badge badge-active"><?= number_format($client['balance'], 2, ',', ' ') ?> DH</span></td>
+                            <td>
+                                <div class="actions-btns" style="justify-content: center;">
+                                    <a href="modifier_clients.php?id=<?=$client['id']?>" class="btn-action btn-edit" title="Modifier"><i class="fas fa-edit"></i></a>
+                                    <a href="delete_client.php?id=<?=$client['id']?>" class="btn-action btn-delete" title="Supprimer"><i class="fas fa-trash"></i></a>
+                                </div>
                             </td>
                         </tr>
                         <?php endforeach; ?>
                     <?php else: ?>
                         <tr>
-                            <td colspan="5" style="text-align: center; padding: 30px; color: var(--text-muted);">
+                            <td colspan="5" style="text-align: center; padding: 40px; color: var(--text-muted);">
+                                <i class="fas fa-users-slash" style="font-size: 24px; margin-bottom: 10px; display: block; color: var(--text-muted);"></i>
                                 Aucun client trouvé.
                             </td>
                         </tr>
@@ -247,23 +276,19 @@ $clients = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
         function updateButtonUI(isDark) {
             if (isDark) {
+                body.classList.add('dark');
                 darkIcon.className = "fas fa-sun";
                 darkText.textContent = "Light Mode";
             } else {
+                body.classList.remove('dark');
                 darkIcon.className = "fas fa-moon";
                 darkText.textContent = "Dark Mode";
             }
         }
 
         darkBtn.addEventListener('click', () => {
-            body.classList.toggle('dark');
-            const isDark = body.classList.contains('dark');
-            
-            if (isDark) {
-                localStorage.setItem('theme', 'dark');
-            } else {
-                localStorage.setItem('theme', 'light');
-            }
+            const isDark = body.classList.toggle('dark');
+            localStorage.setItem('theme', isDark ? 'dark' : 'light');
             updateButtonUI(isDark);
         });
 
