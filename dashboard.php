@@ -54,6 +54,7 @@ $transfer_total = ($stats_data['transfer'] ?? 0) + ($stats_data['withdraw'] ?? 0
             --primary-color: #2563eb;
             --bg-color: #f8fafc;
             --sidebar-color: #1e293b;
+            --sidebar-hover: #334155;
             --text-main: #1e293b;
             --text-muted: #64748b;
             --white: #ffffff;
@@ -67,6 +68,7 @@ $transfer_total = ($stats_data['transfer'] ?? 0) + ($stats_data['withdraw'] ?? 0
             --primary-color: #3b82f6;
             --bg-color: #0f172a;
             --sidebar-color: #020617;
+            --sidebar-hover: #0f172a;
             --text-main: #f8fafc;
             --text-muted: #94a3b8;
             --white: #1e293b;
@@ -80,37 +82,131 @@ $transfer_total = ($stats_data['transfer'] ?? 0) + ($stats_data['withdraw'] ?? 0
             background-color: var(--bg-color);
             color: var(--text-main);
             transition: background-color 0.3s, color 0.3s;
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
         }
 
         h1, h2, h3, p, span, th, td {
             transition: color 0.3s;
         }
         
+        /* --- SIDEBAR --- */
         .sidebar {
             background-color: var(--sidebar-color) !important;
             transition: background-color 0.3s;
+            display: flex;
+            flex-direction: column;
+            width: 260px;
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            padding: 24px 16px;
+            box-sizing: border-box;
+            z-index: 100;
         }
 
-        /* Dark Mode Button Styling like standard menu links */
-        .dark-btn-custom {
-            border: none; 
-            width: 100%; 
-            cursor: pointer; 
-            background: transparent; 
-            text-align: left; 
-            display: flex; 
-            align-items: center; 
-            gap: 15px; 
-            padding: 12px 15px; 
-            font-size: 14px;
-            color: var(--menu-link-color);
-            border-radius: 8px;
-            transition: 0.3s;
-            margin-bottom: 10px;
+        .brand-logo {
+            font-size: 24px;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 32px;
+            padding-left: 12px;
+            letter-spacing: 0.5px;
         }
-        .dark-btn-custom:hover {
-            background-color: var(--primary-color); 
-            color: white;
+
+        .brand-logo span {
+            color: var(--primary-color) !important;
+        }
+
+        .nav-links {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .nav-links li {
+            width: 100%;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 12px 16px;
+            color: var(--menu-link-color);
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: 500;
+            border-radius: 8px;
+            transition: all 0.2s ease-in-out;
+            background: transparent;
+            border: none;
+            width: 100%;
+            text-align: left;
+            cursor: pointer;
+            box-sizing: border-box;
+        }
+
+        .nav-item i {
+            font-size: 18px;
+            width: 24px;
+            text-align: center;
+        }
+
+        .nav-item:hover {
+            background-color: var(--sidebar-hover);
+            color: #ffffff;
+            padding-left: 20px;
+        }
+
+        .nav-item.active {
+            background-color: var(--primary-color);
+            color: #ffffff;
+            border-left: 4px solid #ffffff;
+            border-radius: 4px 8px 8px 4px;
+        }
+
+        /* Footer de la sidebar regroupant Dark Mode et Logout */
+        .sidebar-footer {
+            margin-top: auto;
+            padding-top: 16px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .logout-btn {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 12px 16px;
+            color: #f87171;
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: 500;
+            border-radius: 8px;
+            transition: all 0.2s;
+        }
+
+        .logout-btn:hover {
+            background-color: rgba(239, 68, 68, 0.1);
+            color: #ef4444;
+            padding-left: 20px;
+        }
+
+        .app-wrapper {
+            display: flex;
+        }
+        .main-content {
+            margin-left: 260px;
+            width: calc(100% - 260px);
+            padding: 40px;
+            box-sizing: border-box;
         }
 
         .card, .chart-card {
@@ -163,7 +259,6 @@ $transfer_total = ($stats_data['transfer'] ?? 0) + ($stats_data['withdraw'] ?? 0
     </style>
 </head>
 <body id="body">
-    <!-- Check storage instantly to block light flash -->
     <script>
         if(localStorage.getItem('theme') === 'dark'){
             document.getElementById('body').classList.add('dark');
@@ -172,20 +267,44 @@ $transfer_total = ($stats_data['transfer'] ?? 0) + ($stats_data['withdraw'] ?? 0
 
     <div class="app-wrapper">
         <nav class="sidebar">
-            <div class="brand-logo" style="color: white; text-align: left;">My<span>Bank</span></div>
-            <ul class="nav-links" style="list-style: none; padding: 0;">
+            <div class="brand-logo">My<span>Bank</span></div>
+            
+            <ul class="nav-links">
                 <li>
-                    <button id="darkBtn" class="dark-btn-custom">
-                        <i class="fas fa-moon" id="darkIcon"></i> <span id="darkText">Dark Mode</span>
-                    </button>
+                    <a href="dashboard.php" class="nav-item active">
+                        <i class="fas fa-chart-pie"></i>
+                        <span>Dashboard</span>
+                    </a>
                 </li>
-                <li><a href="dashboard.php" class="active"><span>Dashboard</span></a></li>
-                <li><a href="deposit.php"><span>Deposit</span></a></li>
-                <li><a href="withdraw.php"><span>Withdraw</span></a></li>
-                <li><a href="transfer.php"><span>Transfer</span></a></li>
+                <li>
+                    <a href="deposit.php" class="nav-item">
+                        <i class="fas fa-wallet"></i>
+                        <span>Deposit</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="withdraw.php" class="nav-item">
+                        <i class="fas fa-money-bill-wave"></i>
+                        <span>Withdraw</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="transfer.php" class="nav-item">
+                        <i class="fas fa-exchange-alt"></i>
+                        <span>Transfer</span>
+                    </a>
+                </li>
             </ul>
-            <div style="margin-top: auto;">
-                <a href="Logout.php" style="color: #ef4444; text-decoration: none; font-size: 14px;">Logout</a>
+
+            <div class="sidebar-footer">
+                <button id="darkBtn" class="nav-item">
+                    <i class="fas fa-moon" id="darkIcon"></i>
+                    <span id="darkText">Dark Mode</span>
+                </button>
+                <a href="Logout.php" class="logout-btn">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Logout</span>
+                </a>
             </div>
         </nav>
 
@@ -290,7 +409,6 @@ $transfer_total = ($stats_data['transfer'] ?? 0) + ($stats_data['withdraw'] ?? 0
             updateButtonUI(isDark);
         });
 
-        // Sync initial UI state with localStorage setup
         if (localStorage.getItem('theme') === 'dark') {
             body.classList.add('dark');
             updateButtonUI(true);
