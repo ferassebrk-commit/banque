@@ -93,7 +93,7 @@ if($_SERVER['REQUEST_METHOD'] == 'POST'){
     <title>Transfer | MyBank</title>
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link class="icon" href="icon's/icon_Banque.png">
+    <link rel="icon" href="icon's/icon_Banque.png">
     
     <style>
         :root {
