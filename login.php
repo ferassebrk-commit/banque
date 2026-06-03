@@ -27,8 +27,20 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             $_SESSION['user_name'] = $user['name'];
             $_SESSION['user_id'] = $user['id'];
 
-            header("Location: dashboard.php");
-            exit;
+            $sql = ("SELECT * FROM accounts WHERE id = :id ");
+            $stmt = $conn->prepare($sql);
+            $stmt->execute([':id' => $user['id']]);
+            $account = $stmt->fetch(PDO::FETCH_ASSOC);
+            if($account && $account['status'] == 'Active'){
+                header("Location: dashboard.php");
+                exit;
+            }else{
+                header("Location: client_block.php");
+                exit;
+            }
+
+
+
 
         } else {
 
