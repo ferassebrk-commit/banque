@@ -9,17 +9,14 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     $email = $_POST['email'] ?? '';
     $password = $_POST['password'] ?? '';
 
+ 
     $sql = "SELECT * FROM users WHERE email = :email";
     $stmt = $conn->prepare($sql);
-
-    $stmt->execute([
-        ':email' => $email
-    ]);
-
+    $stmt->execute([':email' => $email]);
     $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
     if ($user) {
-
+ 
         if (password_verify($password, $user['password'])) {
 
             session_regenerate_id(true);
@@ -27,62 +24,50 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             $_SESSION['user_name'] = $user['name'];
             $_SESSION['user_id'] = $user['id'];
 
-            $sql = ("SELECT * FROM accounts WHERE id = :id ");
+            
+            $sql = "SELECT * FROM accounts WHERE user_id = :id"; 
             $stmt = $conn->prepare($sql);
             $stmt->execute([':id' => $user['id']]);
             $account = $stmt->fetch(PDO::FETCH_ASSOC);
-            if($account && $account['status'] == 'Active'){
+
+ 
+            $status = ($account) ? strtolower(trim($account['status'])) : '';
+
+            if ($status === 'active') {
                 header("Location: dashboard.php");
                 exit;
-            }else{
+            } else {
+                 
                 header("Location: client_block.php");
                 exit;
             }
 
-
-
-
         } else {
-
             echo "<script>alert('Mot de passe incorrect')</script>";
         }
 
     } else {
-
-     
+         
         $sql = "SELECT * FROM admin WHERE email = :email";
         $stmt = $conn->prepare($sql);
-
-        $stmt->execute([
-            ':email' => $email
-        ]);
-
+        $stmt->execute([':email' => $email]);
         $admin = $stmt->fetch(PDO::FETCH_ASSOC);
 
         if ($admin) {
-
             if (password_verify($password, $admin['password'])) {
-
                 session_regenerate_id(true);
-
                 $_SESSION['id'] = $admin['id'];
                 $_SESSION['username'] = $admin['username'];
-
                 header("Location: admin/dashboard.php");
                 exit;
-
             } else {
-
                 echo "<script>alert('Mot de passe admin incorrect')</script>";
             }
-
         } else {
-
             echo "<script>alert('Email introuvable')</script>";
         }
     }
 }
-
 ?>
 <!DOCTYPE html>
 <html lang="en">
