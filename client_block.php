@@ -9,6 +9,7 @@ header("Refresh: 10; url=login.php");
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="icon's/icon_Banque.png">
     <title>Compte Bloqué</title>
     <style>
         * {
