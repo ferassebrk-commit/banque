@@ -137,7 +137,7 @@ if($admin){
         /* CONTENU MAIN */
         .main-wrapper { margin-left: 260px; padding: 40px; width: calc(100% - 260px); }
         
-        header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 32px; }
+        header { display: flex; justify-content: space-between; align-items: center; margin: 30px; }
         header h1 { color: var(--text-main); }
         
         .admin-badge {
@@ -176,6 +176,59 @@ if($admin){
         .alert-danger { background-color: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
         body.dark .alert-success { background-color: #064e3b; color: #6ee7b7; border: 1px solid #047857; }
         body.dark .alert-danger { background-color: #7f1d1d; color: #fca5a5; border: 1px solid #b91c1c; }
+    .sidebar {
+    width: 260px;
+    height: 100vh;
+    background-color: var(--sidebar-color);
+    color: white;
+    position: fixed;
+    padding: 20px;
+    left: 0;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    border-right: 1px solid var(--border-color);
+    transition: transform 0.3s ease, background-color 0.3s;
+    z-index: 1000;
+}
+
+.sidebar.closed {
+    transform: translateX(-100%);
+}
+
+.main-wrapper {
+    margin-left: 260px;
+    padding: 40px;
+    width: calc(100% - 260px);
+    min-width: 0;
+    transition: margin-left 0.3s ease, width 0.3s ease;
+}
+
+.main-wrapper.expanded {
+    margin-left: 0;
+    width: 100%;
+}
+
+.menu-toggle {
+    position: fixed;
+    top: 20px;
+    left: 210px;
+    z-index: 1001;
+    width: 40px;
+    height: 40px;
+    border: none;
+    border-radius: 8px;
+    background: var(--primary-color);
+    color: white;
+    font-size: 18px;
+    cursor: pointer;
+    transition: left 0.3s ease;
+}
+
+.menu-toggle.closed {
+    left: 20px;
+}
     </style>
 </head>
 <body id="body">
@@ -184,7 +237,9 @@ if($admin){
             document.getElementById('body').classList.add('dark');
         }
     </script>
-
+    <button id="menuToggle" class="menu-toggle">
+       <i class="fas fa-bars"></i>
+    </button>
     <aside class="sidebar">
         <div>
             <div class="logo"><i class="fas fa-university"></i> MyBank</div>
@@ -212,9 +267,6 @@ if($admin){
     <main class="main-wrapper">
         <header>
             <h1>Paramètres</h1>
-            <div class="admin-badge">
-                <strong><?= htmlspecialchars($_SESSION['username'] ?? 'Admin') ?></strong>
-            </div>
         </header>
 
         <div class="settings-container">
@@ -272,6 +324,23 @@ if($admin){
         if (localStorage.getItem('theme') === 'dark') {
             updateButtonUI(true);
         }
+     
+    const menuToggle = document.getElementById('menuToggle');
+    const sidebar = document.querySelector('.sidebar');
+    const mainWrapper = document.querySelector('.main-wrapper');
+    const menuIcon = menuToggle.querySelector('i');
+
+    menuToggle.addEventListener('click', () => {
+        const isClosed = sidebar.classList.toggle('closed');
+
+        mainWrapper.classList.toggle('expanded', isClosed);
+        menuToggle.classList.toggle('closed', isClosed);
+
+        menuIcon.className = isClosed
+            ? 'fas fa-bars'
+            : 'fas fa-times';
+    });
+
     </script>
 </body>
 </html>

@@ -1,6 +1,6 @@
 <?php
 $host = 'localhost';
-$dbname = 'bank_app';
+$dbname = 'bank_app_new';
 $username = 'root';
 $password = ''; 
 

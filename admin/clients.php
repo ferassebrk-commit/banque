@@ -122,7 +122,7 @@ $clients = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
         /* CONTENU MAIN */
         .main-wrapper { margin-left: 260px; padding: 40px; width: calc(100% - 260px); }
-        .header-flex { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+        .header-flex { display: flex; justify-content: space-between; align-items: center; margin: 30px; }
 
         .table-container {
             background: var(--white); padding: 25px; border-radius: 12px;
@@ -165,6 +165,42 @@ $clients = $stmt->fetchAll(PDO::FETCH_ASSOC);
         .btn-edit { color: var(--primary-color); }
         .btn-delete { color: var(--danger); }
         .btn-delete:hover { background: rgba(239, 68, 68, 0.1) !important; color: var(--danger) !important; }
+    .sidebar {
+    transition: transform 0.3s ease;
+}
+
+.sidebar.closed {
+    transform: translateX(-100%);
+}
+
+.main-wrapper {
+    transition: margin-left 0.3s, width 0.3s;
+}
+
+.main-wrapper.expanded {
+    margin-left: 0;
+    width: 100%;
+}
+
+.menu-toggle {
+    position: fixed;
+    top: 20px;
+    left: 210px;
+    z-index: 1001;
+    width: 40px;
+    height: 40px;
+    border: none;
+    border-radius: 8px;
+    background: var(--primary-color);
+    color: white;
+    font-size: 18px;
+    cursor: pointer;
+    transition: left 0.3s;
+}
+
+.menu-toggle.closed {
+    left: 20px;
+}
     </style>
 </head>
 <body id="body">
@@ -197,7 +233,9 @@ $clients = $stmt->fetchAll(PDO::FETCH_ASSOC);
             </div>
         </div>
     </aside>
-
+    <button id="menuToggle" class="menu-toggle">
+        <i class="fas fa-bars"></i>
+    </button>
     <main class="main-wrapper">
         <div class="header-flex">
             <h1>Liste des Clients</h1>
@@ -250,7 +288,6 @@ $clients = $stmt->fetchAll(PDO::FETCH_ASSOC);
                             <td>
                                 <div class="actions-btns" style="justify-content: center;">
                                     <a href="modifier_clients.php?id=<?=$client['id']?>" class="btn-action btn-edit" title="Modifier"><i class="fas fa-edit"></i></a>
-                                    <a href="delete_client.php?id=<?=$client['id']?>" class="btn-action btn-delete" title="Supprimer"><i class="fas fa-trash"></i></a>
                                 </div>
                             </td>
                         </tr>
@@ -295,6 +332,22 @@ $clients = $stmt->fetchAll(PDO::FETCH_ASSOC);
         if (localStorage.getItem('theme') === 'dark') {
             updateButtonUI(true);
         }
+        const menuToggle = document.getElementById('menuToggle');
+const sidebar = document.querySelector('.sidebar');
+const mainWrapper = document.querySelector('.main-wrapper');
+const menuIcon = menuToggle.querySelector('i');
+
+menuToggle.addEventListener('click', () => {
+    sidebar.classList.toggle('closed');
+    mainWrapper.classList.toggle('expanded');
+    menuToggle.classList.toggle('closed');
+
+    const isClosed = sidebar.classList.contains('closed');
+
+    menuIcon.className = isClosed
+        ? 'fas fa-bars'
+        : 'fas fa-times';
+});
     </script>
 </body>
 </html>

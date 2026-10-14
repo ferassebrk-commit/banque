@@ -119,10 +119,10 @@ if($_SERVER['REQUEST_METHOD'] == 'GET'){
 
         /* CONTENU MAIN */
         .main-wrapper { margin-left: 260px; padding: 40px; width: calc(100% - 260px); }
-        .header-flex { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+        .header-flex { display: flex; justify-content: space-between; align-items: center; margin: 30px; }
 
         .table-container {
-            background: var(--white); padding: 25px; border-radius: 12px;
+            background: var(--white); padding: 25px; border-radius: 12px; width: fit-content;;
             border: 1px solid var(--border-color); box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
         }
 
@@ -167,6 +167,46 @@ if($_SERVER['REQUEST_METHOD'] == 'GET'){
         .btn-chart:hover { background: rgba(34, 197, 94, 0.1) !important; color: #22c55e !important; }
         .btn-delete { color: var(--danger); }
         .btn-delete:hover { background: rgba(239, 68, 68, 0.1) !important; color: var(--danger) !important; }
+    /* Bouton ouvrir/fermer */
+.menu-toggle {
+    position: fixed;
+    top: 20px;
+    left: 210px;
+    z-index: 1001;
+    width: 40px;
+    height: 40px;
+    border: none;
+    border-radius: 8px;
+    background: var(--primary-color);
+    color: white;
+    font-size: 18px;
+    cursor: pointer;
+    transition: left 0.3s;
+}
+
+/* Animation sidebar */
+.sidebar {
+    transition: transform 0.3s ease;
+}
+
+.sidebar.closed {
+    transform: translateX(-100%);
+}
+
+/* Contenu principal */
+.main-wrapper {
+    transition: margin-left 0.3s, width 0.3s;
+}
+
+.main-wrapper.expanded {
+    margin-left: 0;
+    width: 100%;
+}
+
+/* Position bouton quand sidebar msdoda */
+.menu-toggle.closed {
+    left: 20px;
+}
     </style>
 </head>
 <body id="body">
@@ -175,7 +215,9 @@ if($_SERVER['REQUEST_METHOD'] == 'GET'){
             document.getElementById('body').classList.add('dark');
         }
     </script>
-
+    <button id="menuToggle" class="menu-toggle">
+        <i class="fas fa-bars"></i>
+    </button>
     <aside class="sidebar">
         <div>
             <div class="logo"><i class="fas fa-university"></i> MyBank</div>
@@ -307,6 +349,22 @@ if($_SERVER['REQUEST_METHOD'] == 'GET'){
         if (localStorage.getItem('theme') === 'dark') {
             updateButtonUI(true);
         }
+        const menuToggle = document.getElementById('menuToggle');
+const sidebar = document.querySelector('.sidebar');
+const mainWrapper = document.querySelector('.main-wrapper');
+const menuIcon = menuToggle.querySelector('i');
+
+menuToggle.addEventListener('click', () => {
+    sidebar.classList.toggle('closed');
+    mainWrapper.classList.toggle('expanded');
+    menuToggle.classList.toggle('closed');
+
+    const isClosed = sidebar.classList.contains('closed');
+
+    menuIcon.className = isClosed
+        ? 'fas fa-bars'
+        : 'fas fa-times';
+});
     </script>
 </body>
 </html>

@@ -155,7 +155,7 @@ if (isset($_GET['account_id']) && intval($_GET['account_id']) > 0) {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 32px;
+            margin: 32px;
         }
         .header-flex h1 {
             font-size: 26px;

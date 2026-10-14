@@ -144,7 +144,7 @@ while($row = $stmt->fetch(PDO::FETCH_ASSOC)){
         /* CONTENU MAIN */
         .main-wrapper { margin-left: 260px; padding: 40px; width: calc(100% - 260px); }
         
-        header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 32px; }
+        header { display: flex; justify-content: space-between; align-items: center; margin: 32px; }
         header h1 { color: var(--text-main); }
         
         .admin-badge {
@@ -187,6 +187,48 @@ while($row = $stmt->fetch(PDO::FETCH_ASSOC)){
         .font-xs { font-size: 8px; }
         
         .chart-box { position: relative; height: 300px; width: 100%; }
+        /* Bouton ouvrir/fermer */
+.menu-toggle {
+    position: fixed;
+    top: 20px;
+    left: 210px;
+    z-index: 1001;
+    width: 40px;
+    height: 40px;
+    border: none;
+    border-radius: 8px;
+    background: var(--primary-color);
+    color: white;
+    font-size: 18px;
+    cursor: pointer;
+    transition: left 0.3s;
+}
+
+/* Sidebar fermée */
+.sidebar.closed {
+    transform: translateX(-100%);
+}
+
+/* Contenu principal */
+.main-wrapper {
+    transition: margin-left 0.3s, width 0.3s;
+}
+
+/* Quand sidebar est fermée */
+.main-wrapper.expanded {
+    margin-left: 0;
+    width: 100%;
+}
+
+/* Bouton quand sidebar est fermée */
+.menu-toggle.closed {
+    left: 20px;
+}
+
+/* Animation */
+.sidebar {
+    transition: transform 0.3s ease;
+}
     </style>
 </head>
 <body id="body">
@@ -195,7 +237,9 @@ while($row = $stmt->fetch(PDO::FETCH_ASSOC)){
             document.getElementById('body').classList.add('dark');
         }
     </script>
-
+    <button id="menuToggle" class="menu-toggle">
+       <i class="fas fa-bars"></i>
+    </button>
     <aside class="sidebar">
         <div>
             <div class="logo"><i class="fas fa-university"></i> MyBank</div>
@@ -318,6 +362,22 @@ while($row = $stmt->fetch(PDO::FETCH_ASSOC)){
                 }
             }
         });
+          const menuToggle = document.getElementById('menuToggle');
+    const sidebar = document.querySelector('.sidebar');
+    const mainWrapper = document.querySelector('.main-wrapper');
+    const menuIcon = menuToggle.querySelector('i');
+
+    menuToggle.addEventListener('click', () => {
+        sidebar.classList.toggle('closed');
+        mainWrapper.classList.toggle('expanded');
+        menuToggle.classList.toggle('closed');
+
+        const isClosed = sidebar.classList.contains('closed');
+
+        menuIcon.className = isClosed
+            ? 'fas fa-bars'
+            : 'fas fa-times';
+    });
     </script>
 
     <script>

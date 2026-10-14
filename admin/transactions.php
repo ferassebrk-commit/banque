@@ -141,7 +141,7 @@ $transferts = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
         /* CONTENU MAIN */
         .main-wrapper { margin-left: 260px; padding: 40px; width: calc(100% - 260px); }
-        .header-flex { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+        .header-flex { display: flex; justify-content: space-between; align-items: center; margin: 40px; }
 
         .table-container {
             background: var(--white); padding: 25px; border-radius: 12px;
@@ -193,6 +193,46 @@ $transferts = $stmt->fetchAll(PDO::FETCH_ASSOC);
         .btn-action { border: none; background: var(--btn-action-bg); padding: 8px 12px; border-radius: 6px; cursor: pointer; color: var(--text-main); transition: 0.2s; }
         .btn-action:hover { background: #cbd5e1; color: #0f172a; }
         body.dark .btn-action:hover { background: #475569; color: #ffffff; }
+        /* Bouton ouvrir / fermer */
+.menu-toggle {
+    position: fixed;
+    top: 20px;
+    left: 210px;
+    z-index: 1001;
+    width: 40px;
+    height: 40px;
+    border: none;
+    border-radius: 8px;
+    background: var(--primary-color);
+    color: white;
+    font-size: 18px;
+    cursor: pointer;
+    transition: left 0.3s ease;
+}
+
+/* Animation sidebar */
+.sidebar {
+    transition: transform 0.3s ease;
+}
+
+.sidebar.closed {
+    transform: translateX(-100%);
+}
+
+/* Agrandir le contenu */
+.main-wrapper {
+    transition: margin-left 0.3s ease, width 0.3s ease;
+}
+
+.main-wrapper.expanded {
+    margin-left: 0;
+    width: 100%;
+}
+
+/* Déplacer le bouton */
+.menu-toggle.closed {
+    left: 20px;
+}
     </style>
 </head>
 <body id="body">
@@ -201,7 +241,9 @@ $transferts = $stmt->fetchAll(PDO::FETCH_ASSOC);
             document.getElementById('body').classList.add('dark');
         }
     </script>
-
+    <button id="menuToggle" class="menu-toggle">
+       <i class="fas fa-bars"></i>
+    </button>
     <aside class="sidebar">
         <div>
             <div class="logo"><i class="fas fa-university"></i> MyBank</div>
@@ -229,9 +271,6 @@ $transferts = $stmt->fetchAll(PDO::FETCH_ASSOC);
     <main class="main-wrapper">
         <div class="header-flex">
             <h1>Historique des Transactions</h1>
-            <button class="btn-view">
-                <i class="fas fa-download"></i> Exporter PDF
-            </button>
         </div>
 
         <div class="table-container">
@@ -346,6 +385,22 @@ $transferts = $stmt->fetchAll(PDO::FETCH_ASSOC);
         if (localStorage.getItem('theme') === 'dark') {
             updateButtonUI(true);
         }
+        const menuToggle = document.getElementById('menuToggle');
+const sidebar = document.querySelector('.sidebar');
+const mainWrapper = document.querySelector('.main-wrapper');
+const menuIcon = menuToggle.querySelector('i');
+
+menuToggle.addEventListener('click', () => {
+    sidebar.classList.toggle('closed');
+    mainWrapper.classList.toggle('expanded');
+    menuToggle.classList.toggle('closed');
+
+    const isClosed = sidebar.classList.contains('closed');
+
+    menuIcon.className = isClosed
+        ? 'fas fa-bars'
+        : 'fas fa-times';
+});
     </script>
 </body>
 </html>
